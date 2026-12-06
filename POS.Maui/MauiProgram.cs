@@ -1,4 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
+using SQLite;
+using POS.Maui.Data;
 
 namespace POS.Maui
 {
@@ -18,6 +20,9 @@ namespace POS.Maui
 #if DEBUG
     		builder.Logging.AddDebug();
 #endif
+            builder.Services.AddSingleton(_ => new DbWriteQueue(DbPaths.Main));     // writes
+            builder.Services.AddSingleton(_ => new SQLiteAsyncConnection(DbPaths.Main,
+                SQLiteOpenFlags.ReadWrite | SQLiteOpenFlags.Create | SQLiteOpenFlags.FullMutex)); // reads only
 
             return builder.Build();
         }
