@@ -1,0 +1,22 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<?xaml-comp compile="true" ?>    
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+    <!-- Font sizes (sp on Android) -->
+    <x:Double x:Key="FontBody">20</x:Double>
+    <!-- floor: never below 18 -->
+    <x:Double x:Key="FontSmall">18</x:Double>
+    <x:Double x:Key="FontPrice">28</x:Double>
+    <x:Double x:Key="FontTotal">44</x:Double>
+    <x:Double x:Key="FontChange">72</x:Double>
+    <!-- huge change display -->
+    <x:Double x:Key="FontNumpad">32</x:Double>
+
+    <!-- Touch targets (dp) -->
+    <x:Double x:Key="TouchMin">56</x:Double>
+    <!-- every tappable thing -->
+    <x:Double x:Key="TouchLarge">72</x:Double>
+    <!-- numpad, presets, cash buttons -->
+    <x:Double x:Key="TouchGap">8</x:Double>
+    <!-- spacing so wet thumbs don't double-hit -->
+</ResourceDictionary>

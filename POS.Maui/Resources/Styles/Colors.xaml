@@ -6,12 +6,30 @@
 
     <!-- Note: For Android please see also Platforms\Android\Resources\values\colors.xml -->
 
-    <Color x:Key="Primary">#512BD4</Color>
-    <Color x:Key="PrimaryDark">#ac99ea</Color>
-    <Color x:Key="PrimaryDarkText">#242424</Color>
-    <Color x:Key="Secondary">#DFD8F7</Color>
-    <Color x:Key="SecondaryDarkText">#9880e5</Color>
-    <Color x:Key="Tertiary">#2B0B98</Color>
+    <Color x:Key="Primary">#1B5E20</Color>
+    <Color x:Key="PrimaryDark">#1B5E20</Color>
+    <Color x:Key="PrimaryDarkText">#FFFFFF</Color>
+    <Color x:Key="Secondary">#E8F5E9</Color>
+    <Color x:Key="SecondaryDarkText">#0D3B12</Color>
+    <Color x:Key="Tertiary">#0D3B12</Color>
+
+    <!-- Semantic -->
+    <Color x:Key="TextPrimary">#111111</Color>
+    <!-- ~18.9:1 on white -->
+    <Color x:Key="TextSecondary">#333333</Color>
+    <!-- ~12.6:1, never lighter -->
+    <Color x:Key="Surface">#FFFFFF</Color>
+    <Color x:Key="PageBackground">#F2F2EF</Color>
+    <Color x:Key="Outline">#1F1F1F</Color>
+    <!-- tile/button borders -->
+    <Color x:Key="Danger">#B3261E</Color>
+    <!-- void, sold out -->
+    <Color x:Key="Warning">#7A4F00</Color>
+    <!-- utang / credit -->
+    <Color x:Key="ChangeHighlight">#FFF176</Color>
+    <!-- yellow bg behind CHANGE amount -->
+    <Color x:Key="DisabledBg">#D0D0D0</Color>
+    <Color x:Key="DisabledText">#3D3D3D</Color>
 
     <Color x:Key="White">White</Color>
     <Color x:Key="Black">Black</Color>
@@ -20,8 +38,8 @@
     <Color x:Key="OffBlack">#1f1f1f</Color>
 
     <Color x:Key="Gray100">#E1E1E1</Color>
-    <Color x:Key="Gray200">#C8C8C8</Color>
-    <Color x:Key="Gray300">#ACACAC</Color>
+    <Color x:Key="Gray200">#BDBDBD</Color>
+    <Color x:Key="Gray300">#5E5E5E</Color>
     <Color x:Key="Gray400">#919191</Color>
     <Color x:Key="Gray500">#6E6E6E</Color>
     <Color x:Key="Gray600">#404040</Color>
@@ -33,6 +51,11 @@
     <SolidColorBrush x:Key="TertiaryBrush" Color="{StaticResource Tertiary}"/>
     <SolidColorBrush x:Key="WhiteBrush" Color="{StaticResource White}"/>
     <SolidColorBrush x:Key="BlackBrush" Color="{StaticResource Black}"/>
+    <SolidColorBrush x:Key="SurfaceBrush" Color="{StaticResource Surface}"/>
+    <SolidColorBrush x:Key="PageBackgroundBrush" Color="{StaticResource PageBackground}"/>
+    <SolidColorBrush x:Key="DangerBrush" Color="{StaticResource Danger}"/>
+    <SolidColorBrush x:Key="WarningBrush" Color="{StaticResource Warning}"/>
+    <SolidColorBrush x:Key="ChangeHighlightBrush" Color="{StaticResource ChangeHighlight}"/>
 
     <SolidColorBrush x:Key="Gray100Brush" Color="{StaticResource Gray100}"/>
     <SolidColorBrush x:Key="Gray200Brush" Color="{StaticResource Gray200}"/>
