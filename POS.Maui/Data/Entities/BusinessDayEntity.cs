@@ -9,7 +9,7 @@ namespace POS.Maui.Data.Entities
         public string LocalDate { get; set; } = "";
         public long OpenedAt { get; set; }
         public long? ClosedAt { get; set; }
-        public int? OpeningCashPesos { get; set; }
-        public int? CountedCashPesos { get; set; }
+        public int? OpeningCashCents { get; set; }
+        public int? CountedCashCents { get; set; }
     }
 }

@@ -10,7 +10,7 @@ namespace POS.Maui.Data.Entities
         public string BusinessDayId { get; set; } = "";
         public string? SaleId { get; set; }
         public LedgerEntryType Type { get; set; }
-        public int AmountPesos { get; set; } // Charge +, Payment −, Adjustment ±
+        public int AmountCents { get; set; } // Charge +, Payment −, Adjustment ±
         public PaymentMethod? PaymentMethod { get; set; }
         public string? Note { get; set; }
         public long CreatedAt { get; set; }

@@ -8,8 +8,8 @@ namespace POS.Maui.Data.Entities
         [PrimaryKey] public string Id { get; set; } = "";
         public string Name { get; set; } = "";
         public UnitType UnitType { get; set; }
-        public int PricePerUnitPesos { get; set; }
-        public int? CostPerUnitPesos { get; set; }
+        public int PricePerUnitCents { get; set; }
+        public int? CostPerUnitCents { get; set; }
         public string ColorHex { get; set; } = "#9E9E9E";
         public string? ImagePath { get; set; }
         public int SortOrder { get; set; }

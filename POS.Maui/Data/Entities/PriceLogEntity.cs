@@ -7,8 +7,8 @@ namespace POS.Maui.Data.Entities
     {
         [PrimaryKey] public string Id { get; set; } = "";
         public string ProduceId { get; set; } = "";
-        public int PricePerUnitPesos { get; set; }
-        public int? CostPerUnitPesos { get; set; }
+        public int PricePerUnitCents { get; set; }
+        public int? CostPerUnitCents { get; set; }
         public long ChangedAt { get; set; }
     }
 }
