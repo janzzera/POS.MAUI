@@ -23,8 +23,15 @@ namespace POS.Maui
             builder.Services.AddSingleton(_ => new DbWriteQueue(DbPaths.Main));     // writes
             builder.Services.AddSingleton(_ => new SQLiteAsyncConnection(DbPaths.Main,
                 SQLiteOpenFlags.ReadWrite | SQLiteOpenFlags.Create | SQLiteOpenFlags.FullMutex)); // reads only
+            builder.Services.AddSingleton<DatabaseInitializer>();
 
-            return builder.Build();
+            var app = builder.Build();
+
+            // Start migrations now, in the background, so they're done by the time the first screen needs data.
+            _ = app.Services.GetRequiredService<DatabaseInitializer>().EnsureInitializedAsync();
+
+            return app;
+
         }
     }
 }
