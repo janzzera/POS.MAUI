@@ -4,7 +4,11 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:local="clr-namespace:POS.Maui"
+    xmlns:pages="clr-namespace:POS.Maui.Pages"
     Title="POS.Maui">
+
+    <ShellContent Title="Catalog" Route="catalog"
+        ContentTemplate="{DataTemplate pages:ProduceListPage}" />
 
     <ShellContent
         Title="Home"

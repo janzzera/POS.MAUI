@@ -1,6 +1,9 @@
 ﻿using Microsoft.Extensions.Logging;
 using SQLite;
 using POS.Maui.Data;
+using POS.Maui.Data.Repositories;
+using POS.Maui.Pages;
+using POS.Maui.ViewModels;
 
 namespace POS.Maui
 {
@@ -24,6 +27,14 @@ namespace POS.Maui
             builder.Services.AddSingleton(_ => new SQLiteAsyncConnection(DbPaths.Main,
                 SQLiteOpenFlags.ReadWrite | SQLiteOpenFlags.Create | SQLiteOpenFlags.FullMutex)); // reads only
             builder.Services.AddSingleton<DatabaseInitializer>();
+            // Repositories (stateless → singleton)
+            builder.Services.AddSingleton<ProduceRepository>();
+
+            // Pages + VMs (transient → fresh form state every time you open it)
+            builder.Services.AddTransient<ProduceListViewModel>();
+            builder.Services.AddTransient<ProduceListPage>();
+            builder.Services.AddTransient<ProduceEditViewModel>();
+            builder.Services.AddTransient<ProduceEditPage>();
 
             var app = builder.Build();
 

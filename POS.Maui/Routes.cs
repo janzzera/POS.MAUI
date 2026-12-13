@@ -1,0 +1,9 @@
+﻿
+namespace POS.Maui
+{
+    public static class Routes
+    {
+        public const string Catalog = "catalog";
+        public const string ProduceEdit = "produce-edit";
+    }
+}

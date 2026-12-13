@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:POS.Maui.ViewModels"
+             x:Class="POS.Maui.Pages.ProduceListPage"
+             x:DataType="vm:ProduceListViewModel"
+             Title="Produce Catalog">
+
+    <Grid RowDefinitions="Auto,*" Padding="16" RowSpacing="12">
+
+        <!-- Toolbar -->
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+            <Entry Placeholder="Search vegetables…"
+                   Text="{Binding SearchText}"
+                   ClearButtonVisibility="WhileEditing" />
+            <Button Grid.Column="1" Style="{StaticResource SecondaryButton}"
+                    Text="{Binding ArchivedToggleText}"
+                    Command="{Binding ToggleArchivedCommand}" />
+            <Button Grid.Column="2" Text="+ Add Item" MinimumWidthRequest="180"
+                    Command="{Binding AddCommand}" />
+        </Grid>
+
+        <!-- Two-column list (landscape) -->
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Items}" SelectionMode="None">
+            <CollectionView.ItemsLayout>
+                <GridItemsLayout Orientation="Vertical" Span="2"
+                                 HorizontalItemSpacing="12" VerticalItemSpacing="12" />
+            </CollectionView.ItemsLayout>
+
+            <CollectionView.EmptyView>
+                <Label Text="No items yet. Tap “+ Add Item” to add your first vegetable."
+                       HorizontalOptions="Center" Margin="0,48" />
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:ProduceRow">
+                    <Border BackgroundColor="{StaticResource Surface}"
+                            Stroke="{StaticResource Outline}" StrokeThickness="2"
+                            StrokeShape="RoundRectangle 12" Padding="12"
+                            MinimumHeightRequest="{StaticResource TouchLarge}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ProduceListViewModel}}, Path=EditCommand}"
+                                CommandParameter="{Binding .}" />
+                        </Border.GestureRecognizers>
+
+                        <Grid ColumnDefinitions="64,*,Auto" ColumnSpacing="12">
+                            <!-- Color chip with initial; photo on top if present -->
+                            <Border WidthRequest="64" HeightRequest="64" StrokeShape="RoundRectangle 8"
+                                    BackgroundColor="{Binding TileColor}"
+                                    Stroke="{StaticResource Outline}" StrokeThickness="1">
+                                <Grid>
+                                    <Label Text="{Binding Initial}" TextColor="{Binding TileTextColor}"
+                                           FontSize="{StaticResource FontPrice}" FontFamily="OpenSansSemibold"
+                                           HorizontalOptions="Center" VerticalOptions="Center" />
+                                    <Image Source="{Binding ImagePath}" Aspect="AspectFill" />
+                                </Grid>
+                            </Border>
+
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                <Label Text="{Binding Name}" FontFamily="OpenSansSemibold" FontSize="24"
+                                       LineBreakMode="TailTruncation" />
+                                <Label Text="{Binding PriceDisplay}" TextColor="{StaticResource TextSecondary}" />
+                            </VerticalStackLayout>
+
+                            <Label Grid.Column="2" Text="{Binding StatusText}"
+                                   BackgroundColor="{Binding StatusColor}" TextColor="White"
+                                   FontFamily="OpenSansSemibold" FontSize="{StaticResource FontSmall}"
+                                   Padding="10,4" VerticalOptions="Center" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

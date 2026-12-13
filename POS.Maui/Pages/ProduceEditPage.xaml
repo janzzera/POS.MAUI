@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:POS.Maui.ViewModels"
+             xmlns:entities="clr-namespace:POS.Maui.Data.Entities"
+             x:Class="POS.Maui.Pages.ProduceEditPage"
+             x:DataType="vm:ProduceEditViewModel"
+             Title="{Binding Title}">
+
+    <!-- Nav-bar back arrow → same "discard changes?" guard as Cancel -->
+    <Shell.BackButtonBehavior>
+        <BackButtonBehavior Command="{Binding CancelCommand}" />
+    </Shell.BackButtonBehavior>
+
+    <Grid RowDefinitions="*,Auto">
+
+        <ScrollView>
+            <Grid ColumnDefinitions="3*,2*" ColumnSpacing="32" Padding="24,16">
+
+                <!-- ═════════ LEFT: details ═════════ -->
+                <VerticalStackLayout Spacing="6">
+
+                    <Label Text="Name" Style="{StaticResource FieldLabel}" Margin="0" />
+                    <Entry Text="{Binding Name}" Placeholder="e.g. Kamatis" MaxLength="40"
+                           Keyboard="Text" ReturnType="Next" />
+                    <Label Style="{StaticResource ErrorLabel}" Text="{Binding NameError}" />
+
+                    <Label Text="Sold by" Style="{StaticResource FieldLabel}" />
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="{StaticResource TouchGap}">
+                        <Button Text="Kilo" Style="{StaticResource SegmentButton}"
+                                Command="{Binding SelectUnitCommand}"
+                                CommandParameter="{x:Static entities:UnitType.Kg}">
+                            <Button.Triggers>
+                                <DataTrigger TargetType="Button" Binding="{Binding IsKg}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                                    <Setter Property="TextColor" Value="{StaticResource White}" />
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
+                        <Button Grid.Column="1" Text="Piece" Style="{StaticResource SegmentButton}"
+                                Command="{Binding SelectUnitCommand}"
+                                CommandParameter="{x:Static entities:UnitType.Piece}">
+                            <Button.Triggers>
+                                <DataTrigger TargetType="Button" Binding="{Binding IsPiece}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                                    <Setter Property="TextColor" Value="{StaticResource White}" />
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
+                        <Button Grid.Column="2" Text="Bundle" Style="{StaticResource SegmentButton}"
+                                Command="{Binding SelectUnitCommand}"
+                                CommandParameter="{x:Static entities:UnitType.Bundle}">
+                            <Button.Triggers>
+                                <DataTrigger TargetType="Button" Binding="{Binding IsBundle}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                                    <Setter Property="TextColor" Value="{StaticResource White}" />
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
+                    </Grid>
+
+                    <Label Text="{Binding PriceCaption}" Style="{StaticResource FieldLabel}" />
+                    <Entry Text="{Binding PriceText}" Keyboard="Numeric" Placeholder="0.00"
+                           FontSize="{StaticResource FontPrice}" />
+                    <Label Style="{StaticResource ErrorLabel}" Text="{Binding PriceError}" />
+
+                    <Label Text="Wholesale cost (optional)" Style="{StaticResource FieldLabel}" />
+                    <Entry Text="{Binding CostText}" Keyboard="Numeric" Placeholder="Leave blank if unknown" />
+                    <Label Style="{StaticResource ErrorLabel}" Text="{Binding CostError}" />
+                    <Label Style="{StaticResource WarningLabel}" Text="{Binding CostWarning}" />
+                </VerticalStackLayout>
+
+                <!-- ═════════ RIGHT: appearance & stock ═════════ -->
+                <VerticalStackLayout Grid.Column="1" Spacing="6">
+
+                    <Label Text="Preview on register" Style="{StaticResource FieldLabel}" Margin="0" />
+                    <Border HeightRequest="150" WidthRequest="220" HorizontalOptions="Start"
+                            StrokeShape="RoundRectangle 16" Stroke="{StaticResource Outline}" StrokeThickness="2"
+                            BackgroundColor="{Binding PreviewColor}">
+                        <Grid>
+                            <Image Source="{Binding ImagePath}" Aspect="AspectFill" Opacity="0.85" />
+                            <VerticalStackLayout VerticalOptions="End" Padding="12,8"
+                                                 BackgroundColor="{Binding PreviewColor}">
+                                <Label Text="{Binding PreviewName}" TextColor="{Binding PreviewTextColor}"
+                                       FontFamily="OpenSansSemibold" FontSize="24" LineBreakMode="TailTruncation" />
+                                <Label Text="{Binding PreviewPrice}" TextColor="{Binding PreviewTextColor}" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+
+                    <Label Text="Tile color" Style="{StaticResource FieldLabel}" />
+                    <CollectionView ItemsSource="{Binding Swatches}" SelectionMode="Single"
+                                    SelectedItem="{Binding SelectedSwatch}" HeightRequest="136">
+                        <CollectionView.ItemsLayout>
+                            <GridItemsLayout Orientation="Vertical" Span="6" />
+                        </CollectionView.ItemsLayout>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ColorSwatch">
+                                <Border WidthRequest="56" HeightRequest="56" Margin="6"
+                                        StrokeShape="RoundRectangle 28"
+                                        BackgroundColor="{Binding Color}"
+                                        Stroke="{StaticResource Outline}" StrokeThickness="1">
+                                    <VisualStateManager.VisualStateGroups>
+                                        <VisualStateGroup x:Name="CommonStates">
+                                            <VisualState x:Name="Normal" />
+                                            <VisualState x:Name="Selected">
+                                                <VisualState.Setters>
+                                                    <Setter Property="StrokeThickness" Value="5" />
+                                                    <Setter Property="Stroke" Value="{StaticResource BlackBrush}" />
+                                                </VisualState.Setters>
+                                            </VisualState>
+                                        </VisualStateGroup>
+                                    </VisualStateManager.VisualStateGroups>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+
+                    <Label Text="Photo (optional)" Style="{StaticResource FieldLabel}" />
+                    <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="{StaticResource TouchGap}">
+                        <Button Text="Take photo" Style="{StaticResource SecondaryButton}"
+                                Command="{Binding TakePhotoCommand}" />
+                        <Button Grid.Column="1" Text="Choose" Style="{StaticResource SecondaryButton}"
+                                Command="{Binding ChoosePhotoCommand}" />
+                        <Button Grid.Column="2" Text="Remove" Style="{StaticResource SecondaryButton}"
+                                IsVisible="{Binding HasPhoto}" Command="{Binding RemovePhotoCommand}" />
+                    </Grid>
+
+                    <Label Text="Today" Style="{StaticResource FieldLabel}" />
+                    <Button Text="{Binding AvailabilityText}" Command="{Binding ToggleAvailableCommand}"
+                            BackgroundColor="{StaticResource Primary}"
+                            MinimumHeightRequest="{StaticResource TouchLarge}">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding IsAvailable}" Value="False">
+                                <Setter Property="BackgroundColor" Value="{StaticResource Danger}" />
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                </VerticalStackLayout>
+            </Grid>
+        </ScrollView>
+
+        <!-- ═════════ Bottom action bar (always visible) ═════════ -->
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12"
+              Padding="24,12" BackgroundColor="{StaticResource Surface}">
+            <Button Text="Archive" Style="{StaticResource DangerButton}"
+                    IsVisible="{Binding CanArchive}" Command="{Binding ArchiveCommand}" />
+            <Button Text="Restore" Style="{StaticResource SecondaryButton}"
+                    IsVisible="{Binding IsArchived}" Command="{Binding RestoreCommand}" />
+            <Button Grid.Column="2" Text="Cancel" Style="{StaticResource SecondaryButton}"
+                    MinimumWidthRequest="160" Command="{Binding CancelCommand}" />
+            <Button Grid.Column="3" Text="Save" MinimumWidthRequest="220"
+                    Command="{Binding SaveCommand}" />
+        </Grid>
+    </Grid>
+</ContentPage>

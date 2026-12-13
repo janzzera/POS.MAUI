@@ -480,4 +480,31 @@
         <Setter Property="BackgroundColor" Value="{StaticResource Danger}"/>
     </Style>
 
+    <Style x:Key="FieldLabel" TargetType="Label">
+        <Setter Property="FontFamily" Value="OpenSansSemibold"/>
+        <Setter Property="Margin" Value="0,12,0,0"/>
+    </Style>
+
+    <!-- Hides itself while Text is null, so no empty gaps -->
+    <Style x:Key="ErrorLabel" TargetType="Label">
+        <Setter Property="TextColor" Value="{StaticResource Danger}"/>
+        <Setter Property="FontSize" Value="{StaticResource FontSmall}"/>
+        <Setter Property="FontFamily" Value="OpenSansSemibold"/>
+        <Style.Triggers>
+            <Trigger TargetType="Label" Property="Text" Value="{x:Null}">
+                <Setter Property="IsVisible" Value="False"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="WarningLabel" TargetType="Label" BasedOn="{StaticResource ErrorLabel}">
+        <Setter Property="TextColor" Value="{StaticResource Warning}"/>
+    </Style>
+
+    <!-- Big segmented choice (Kilo / Piece / Bundle) -->
+    <Style x:Key="SegmentButton" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource TouchLarge}"/>
+        <Setter Property="FontSize" Value="22"/>
+    </Style>
+
 </ResourceDictionary>
