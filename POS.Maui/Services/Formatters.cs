@@ -1,9 +1,12 @@
 ﻿using POS.Maui.Data.Entities;
+using System.Globalization;
 
 namespace POS.Maui.Services
 {
     public static class Formatters
     {
+        private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+
         public static string UnitName(UnitType u) => u switch
         {
             UnitType.Kg => "kilo",
@@ -19,5 +22,16 @@ namespace POS.Maui.Services
         };
 
         public static string Price(int minor, UnitType u) => $"{Money.Format(minor)} / {UnitShort(u)}";
+
+        public static string Quantity(int quantityMilli, UnitType u)
+        {
+            var units = quantityMilli / 1000m;
+            return u switch
+            {
+                UnitType.Kg => quantityMilli < 1000 ? $"{quantityMilli} g" : $"{units.ToString("0.###", Inv)} kg",
+                UnitType.Piece => $"{units.ToString("0.##", Inv)} pc",
+                _ => $"{units.ToString("0.##", Inv)} bundle{(quantityMilli == 1000 ? "" : "s")}",
+            };
+        }
     }
 }
