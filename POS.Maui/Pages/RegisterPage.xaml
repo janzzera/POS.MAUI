@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:POS.Maui.ViewModels"
+             xmlns:cart="clr-namespace:POS.Maui.Services.Cart"
+             x:Class="POS.Maui.Pages.RegisterPage"
+             x:DataType="vm:RegisterViewModel"
+             Title="Register">
+
+    <Grid ColumnDefinitions="3*,2,2*">
+
+        <Grid RowDefinitions="Auto,*" Padding="16" RowSpacing="12"
+              BackgroundColor="{StaticResource PageBackground}">
+
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource TouchGap}">
+                <Entry Placeholder="Search vegetables…"
+                       Text="{Binding SearchText}"
+                       ReturnType="Search" />
+                <Button Grid.Column="1" Text="Clear" Style="{StaticResource SecondaryButton}"
+                        IsVisible="{Binding HasSearch}"
+                        Command="{Binding ClearSearchCommand}" />
+            </Grid>
+
+            <CollectionView x:Name="ProduceGrid" Grid.Row="1"
+                            ItemsSource="{Binding Tiles}" SelectionMode="None"
+                            SizeChanged="OnGridSizeChanged">
+                <CollectionView.ItemsLayout>
+                    <GridItemsLayout Orientation="Vertical" Span="4"
+                                     HorizontalItemSpacing="12" VerticalItemSpacing="12" />
+                </CollectionView.ItemsLayout>
+
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout HorizontalOptions="Center" Margin="0,64" Spacing="8">
+                        <Label Text="No items to show." HorizontalOptions="Center" FontFamily="OpenSansSemibold" />
+                        <Label Text="Check your search, or add/restock items in the Catalog."
+                               HorizontalOptions="Center" TextColor="{StaticResource TextSecondary}" />
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="vm:RegisterTile">
+                        <Border HeightRequest="160" Padding="0"
+                                StrokeShape="RoundRectangle 14"
+                                Stroke="{StaticResource Outline}" StrokeThickness="2"
+                                BackgroundColor="{StaticResource Surface}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    Tapped="OnTileTapped"
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:RegisterViewModel}}, Path=SelectTileCommand}"
+                                    CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+
+                            <Grid RowDefinitions="*,Auto">
+                                <Grid BackgroundColor="{Binding BadgeColor}">
+                                    <Label Text="{Binding Initial}" TextColor="{Binding BadgeTextColor}"
+                                           FontSize="44" FontFamily="OpenSansSemibold"
+                                           HorizontalOptions="Center" VerticalOptions="Center" />
+                                    <Image Source="{Binding ImagePath}" Aspect="AspectFill" />
+                                </Grid>
+
+                                <VerticalStackLayout Grid.Row="1" Padding="10,6">
+                                    <Label Text="{Binding Name}" FontFamily="OpenSansSemibold"
+                                           LineBreakMode="TailTruncation" />
+                                    <Label Text="{Binding PriceDisplay}" LineBreakMode="TailTruncation" />
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </Grid>
+
+        <BoxView Grid.Column="1" Color="{StaticResource Outline}" />
+
+        <Grid Grid.Column="2" RowDefinitions="Auto,*,Auto" Padding="16" RowSpacing="12"
+              BackgroundColor="{StaticResource Surface}">
+
+            <Grid ColumnDefinitions="*,Auto">
+                <VerticalStackLayout VerticalOptions="Center">
+                    <Label Text="Cart" FontSize="{StaticResource FontPrice}" FontFamily="OpenSansSemibold" />
+                    <Label Text="{Binding Cart.ItemCountText}" TextColor="{StaticResource TextSecondary}" />
+                </VerticalStackLayout>
+                <Button Grid.Column="1" Text="Clear cart" Style="{StaticResource SecondaryButton}"
+                        IsVisible="{Binding Cart.HasItems}"
+                        Command="{Binding ClearCartCommand}" />
+            </Grid>
+
+            <CollectionView x:Name="CartList" Grid.Row="1"
+                            ItemsSource="{Binding Cart.Lines}" SelectionMode="None">
+                <CollectionView.EmptyView>
+                    <Label Text="Tap a vegetable to start a sale."
+                           HorizontalOptions="Center" VerticalOptions="Center"
+                           TextColor="{StaticResource TextSecondary}" Margin="0,48" />
+                </CollectionView.EmptyView>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="cart:CartLine">
+                        <Grid RowDefinitions="*,1" ColumnDefinitions="8,*,Auto,56"
+                              ColumnSpacing="10" Padding="0,8,0,0">
+                            <BoxView Color="{Binding BadgeColor}" CornerRadius="4" Margin="0,0,0,8" />
+
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Padding="0,0,0,8">
+                                <Label Text="{Binding Name}" FontFamily="OpenSansSemibold"
+                                       LineBreakMode="TailTruncation" />
+                                <Label Text="{Binding DetailDisplay}" FontSize="{StaticResource FontSmall}"
+                                       TextColor="{StaticResource TextSecondary}" />
+                            </VerticalStackLayout>
+
+                            <Label Grid.Column="2" Text="{Binding LineTotalDisplay}"
+                                   FontFamily="OpenSansSemibold" VerticalOptions="Center" Margin="0,0,0,8" />
+
+                            <Button Grid.Column="3" Text="×" FontSize="28" Padding="0"
+                                    WidthRequest="56" Margin="0,0,0,8"
+                                    Style="{StaticResource SecondaryButton}"
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:RegisterViewModel}}, Path=RemoveLineCommand}"
+                                    CommandParameter="{Binding .}" />
+
+                            <BoxView Grid.Row="1" Grid.ColumnSpan="4" Color="{StaticResource Gray200}" />
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <VerticalStackLayout Grid.Row="2" Spacing="12">
+                <BoxView HeightRequest="2" Color="{StaticResource Outline}" />
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Text="Subtotal" FontSize="{StaticResource FontPrice}" VerticalOptions="Center" />
+                    <Label Grid.Column="1" Text="{Binding Cart.SubtotalDisplay}" Style="{StaticResource TotalLabel}" />
+                </Grid>
+                <Button Text="CHECKOUT" Command="{Binding CheckoutCommand}"
+                        MinimumHeightRequest="80" FontSize="28" FontFamily="OpenSansSemibold" />
+            </VerticalStackLayout>
+        </Grid>
+    </Grid>
+</ContentPage>

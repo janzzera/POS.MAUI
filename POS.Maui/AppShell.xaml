@@ -7,6 +7,9 @@
     xmlns:pages="clr-namespace:POS.Maui.Pages"
     Title="POS.Maui">
 
+    <ShellContent Title="Register" Route="register"
+              ContentTemplate="{DataTemplate pages:RegisterPage}" />
+    
     <ShellContent Title="Catalog" Route="catalog"
         ContentTemplate="{DataTemplate pages:ProduceListPage}" />
 

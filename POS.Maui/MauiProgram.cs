@@ -4,6 +4,7 @@ using POS.Maui.Data;
 using POS.Maui.Data.Repositories;
 using POS.Maui.Pages;
 using POS.Maui.ViewModels;
+using POS.Maui.Services.Cart;
 
 namespace POS.Maui
 {
@@ -29,6 +30,9 @@ namespace POS.Maui
             builder.Services.AddSingleton<DatabaseInitializer>();
             // Repositories (stateless → singleton)
             builder.Services.AddSingleton<ProduceRepository>();
+            builder.Services.AddSingleton<CartService>();
+            builder.Services.AddSingleton<RegisterViewModel>();
+            builder.Services.AddSingleton<RegisterPage>();
 
             // Pages + VMs (transient → fresh form state every time you open it)
             builder.Services.AddTransient<ProduceListViewModel>();
