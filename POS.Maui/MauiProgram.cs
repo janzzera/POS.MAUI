@@ -32,6 +32,7 @@ namespace POS.Maui
             builder.Services.AddSingleton<ProduceRepository>();
             builder.Services.AddSingleton<CartService>();
             builder.Services.AddSingleton<RegisterViewModel>();
+            builder.Services.AddSingleton<WeightEntryViewModel>();
             builder.Services.AddSingleton<RegisterPage>();
 
             // Pages + VMs (transient → fresh form state every time you open it)

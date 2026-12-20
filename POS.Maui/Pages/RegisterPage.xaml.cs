@@ -15,6 +15,12 @@ public partial class RegisterPage : ContentPage
         InitializeComponent();
         BindingContext = _vm = vm;
         _vm.Cart.Lines.CollectionChanged += OnCartLinesChanged;
+
+        _vm.Entry.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(WeightEntryViewModel.IsOpen) && _vm.Entry.IsOpen)
+                SearchEntry.Unfocus();  
+        };
     }
 
     protected override async void OnAppearing()
@@ -44,5 +50,15 @@ public partial class RegisterPage : ContentPage
         if (e.Action != NotifyCollectionChangedAction.Add || e.NewItems?[0] is not CartLine line) return;
         // Dispatch so the CollectionView has created the new row before scrolling
         Dispatcher.Dispatch(() => CartList.ScrollTo(line, position: ScrollToPosition.End, animate: true));
+    }
+
+    protected override bool OnBackButtonPressed()
+    {
+        if (_vm.Entry.IsOpen)
+        {
+            _vm.Entry.CancelCommand.Execute(null);
+            return true;              
+        }
+        return base.OnBackButtonPressed();
     }
 }

@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:POS.Maui.ViewModels"
              xmlns:cart="clr-namespace:POS.Maui.Services.Cart"
+             xmlns:views="clr-namespace:POS.Maui.Views"
              x:Class="POS.Maui.Pages.RegisterPage"
              x:DataType="vm:RegisterViewModel"
              Title="Register">
@@ -13,7 +14,7 @@
               BackgroundColor="{StaticResource PageBackground}">
 
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource TouchGap}">
-                <Entry Placeholder="Search vegetables…"
+                <Entry x:Name="SearchEntry" Placeholder="Search vegetables…"
                        Text="{Binding SearchText}"
                        ReturnType="Search" />
                 <Button Grid.Column="1" Text="Clear" Style="{StaticResource SecondaryButton}"
@@ -130,6 +131,18 @@
                 <Button Text="CHECKOUT" Command="{Binding CheckoutCommand}"
                         MinimumHeightRequest="80" FontSize="28" FontFamily="OpenSansSemibold" />
             </VerticalStackLayout>
+        </Grid>
+
+        <!-- Weight / quantity modal -->
+        <Grid Grid.ColumnSpan="3" IsVisible="{Binding Entry.IsOpen}">
+            <BoxView Color="#99000000">
+                <BoxView.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding Entry.CancelCommand}" />
+                </BoxView.GestureRecognizers>
+            </BoxView>
+
+            <views:WeightEntryPanel BindingContext="{Binding Entry}"
+                            Margin="32,24" VerticalOptions="Center" />
         </Grid>
     </Grid>
 </ContentPage>

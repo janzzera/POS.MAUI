@@ -26,11 +26,13 @@ public partial class RegisterViewModel : ObservableObject
 
     public CartService Cart { get; }
     public ObservableCollection<RegisterTile> Tiles { get; } = [];
+    public WeightEntryViewModel Entry { get; }
 
-    public RegisterViewModel(ProduceRepository repo, CartService cart)
+    public RegisterViewModel(ProduceRepository repo, CartService cart, WeightEntryViewModel entry)
     {
         _repo = repo;
         Cart = cart;
+        Entry = entry;
         // Re-evaluate button states whenever the cart changes
         Cart.PropertyChanged += OnCartChanged;
     }
@@ -58,7 +60,7 @@ public partial class RegisterViewModel : ObservableObject
     /// TEMPORARY (2.1): adds 1 unit. Task 2.2 replaces this with "open weight numpad for this tile".
     [RelayCommand]
     private void SelectTile(RegisterTile tile) =>
-        Cart.Add(CartLine.ByQuantity(tile.Produce, quantityMilli: 1000));
+        Entry.Open(tile.Produce);
 
     [RelayCommand]
     private void RemoveLine(CartLine line) => Cart.Remove(line);

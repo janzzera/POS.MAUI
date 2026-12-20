@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:POS.Maui.ViewModels"
+             xmlns:services="clr-namespace:POS.Maui.Services"
+             x:Class="POS.Maui.Views.WeightEntryPanel"
+             x:DataType="vm:WeightEntryViewModel">
+
+    <Border BackgroundColor="{StaticResource Surface}"
+            Stroke="{StaticResource Outline}" StrokeThickness="2"
+            StrokeShape="RoundRectangle 20" Padding="20">
+
+        <Grid RowDefinitions="Auto,*" RowSpacing="16">
+
+            <Grid ColumnDefinitions="12,*,Auto" ColumnSpacing="12">
+                <BoxView Color="{Binding BadgeColor}" CornerRadius="6" />
+                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                    <Label Text="{Binding ProduceName}" FontSize="{StaticResource FontPrice}"
+                           FontFamily="OpenSansSemibold" LineBreakMode="TailTruncation" />
+                    <Label Text="{Binding UnitPriceDisplay}" TextColor="{StaticResource TextSecondary}" />
+                </VerticalStackLayout>
+                <Button Grid.Column="2" Text="×" FontSize="28" Padding="0" WidthRequest="56"
+                        Style="{StaticResource SecondaryButton}" Command="{Binding CancelCommand}" />
+            </Grid>
+
+            <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="20">
+
+                <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12">
+
+                    <Border IsVisible="{Binding IsWeightMode}" Padding="16,8"
+                            BackgroundColor="{StaticResource PageBackground}"
+                            Stroke="{StaticResource Outline}" StrokeThickness="2" StrokeShape="RoundRectangle 12">
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                            <HorizontalStackLayout Spacing="8">
+                                <Label Text="{Binding InputDisplay}" FontSize="56" FontFamily="OpenSansSemibold" />
+                                <Label Text="{Binding UnitLabel}" FontSize="{StaticResource FontPrice}"
+                                       VerticalOptions="End" Margin="0,0,0,10" />
+                            </HorizontalStackLayout>
+                            <Label Grid.Column="1" Text="{Binding LineTotalDisplay}"
+                                   Style="{StaticResource TotalLabel}" VerticalOptions="Center" />
+                            <Label Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding HintText}"
+                                   FontSize="{StaticResource FontSmall}" TextColor="{StaticResource TextSecondary}">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding HintIsWarning}" Value="True">
+                                        <Setter Property="TextColor" Value="{StaticResource Warning}" />
+                                        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                        </Grid>
+                    </Border>
+
+                    <VerticalStackLayout IsVisible="{Binding IsCountMode}" Spacing="8" HorizontalOptions="Center">
+                        <HorizontalStackLayout Spacing="32" HorizontalOptions="Center">
+                            <Button Text="−" FontSize="56" WidthRequest="120" HeightRequest="120"
+                                    Style="{StaticResource NumpadButton}" Command="{Binding DecrementCommand}" />
+                            <VerticalStackLayout VerticalOptions="Center" WidthRequest="160">
+                                <Label Text="{Binding Count}" FontSize="72" FontFamily="OpenSansSemibold"
+                                       HorizontalOptions="Center" />
+                                <Label Text="{Binding CountUnitLabel}" HorizontalOptions="Center"
+                                       TextColor="{StaticResource TextSecondary}" />
+                            </VerticalStackLayout>
+                            <Button Text="+" FontSize="56" WidthRequest="120" HeightRequest="120"
+                                    Style="{StaticResource NumpadButton}" Command="{Binding IncrementCommand}" />
+                        </HorizontalStackLayout>
+                        <Label Text="{Binding LineTotalDisplay}" Style="{StaticResource TotalLabel}"
+                               HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+
+                    <Grid Grid.Row="1" IsVisible="{Binding IsWeightMode}"
+                          ColumnDefinitions="*,*,*" ColumnSpacing="{StaticResource TouchGap}">
+                        <Button Text="grams" Style="{StaticResource SegmentButton}"
+                                Command="{Binding SetUnitCommand}"
+                                CommandParameter="{x:Static services:WeightUnit.Grams}">
+                            <Button.Triggers>
+                                <DataTrigger TargetType="Button" Binding="{Binding IsGrams}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                                    <Setter Property="TextColor" Value="{StaticResource White}" />
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
+                        <Button Grid.Column="1" Text="kilos" Style="{StaticResource SegmentButton}"
+                                Command="{Binding SetUnitCommand}"
+                                CommandParameter="{x:Static services:WeightUnit.Kilograms}">
+                            <Button.Triggers>
+                                <DataTrigger TargetType="Button" Binding="{Binding IsKilograms}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                                    <Setter Property="TextColor" Value="{StaticResource White}" />
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
+                        <Button Grid.Column="2" Text="Clear" Style="{StaticResource SegmentButton}"
+                                Command="{Binding ClearInputCommand}" />
+                    </Grid>
+
+                    <Grid Grid.Row="3" ColumnDefinitions="*,2*" ColumnSpacing="12">
+                        <Button Text="Cancel" Style="{StaticResource SecondaryButton}"
+                                MinimumHeightRequest="{StaticResource TouchLarge}"
+                                Command="{Binding CancelCommand}" />
+                        <Button Grid.Column="1" Text="{Binding AddButtonText}"
+                                FontSize="26" FontFamily="OpenSansSemibold"
+                                MinimumHeightRequest="{StaticResource TouchLarge}"
+                                Command="{Binding AddCommand}" />
+                    </Grid>
+                </Grid>
+
+                <HorizontalStackLayout Grid.Column="1" Spacing="16" IsVisible="{Binding IsWeightMode}">
+
+                    <VerticalStackLayout Spacing="8" WidthRequest="170"
+                                         BindableLayout.ItemsSource="{Binding Presets}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:WeightPreset">
+                                <Button Text="{Binding ButtonText}" Style="{StaticResource PresetButton}"
+                                        FontSize="20" Padding="8" LineBreakMode="WordWrap"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:WeightEntryViewModel}}, Path=PresetCommand}"
+                                        CommandParameter="{Binding .}" />
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+
+                    <Grid ColumnDefinitions="80,80,80" RowDefinitions="72,72,72,72"
+                          ColumnSpacing="8" RowSpacing="8">
+                        <Button Grid.Row="0" Grid.Column="0" Text="7" Style="{StaticResource NumpadButton}" Command="{Binding KeyCommand}" CommandParameter="7" />
+                        <Button Grid.Row="0" Grid.Column="1" Text="8" Style="{StaticResource NumpadButton}" Command="{Binding KeyCommand}" CommandParameter="8" />
+                        <Button Grid.Row="0" Grid.Column="2" Text="9" Style="{StaticResource NumpadButton}" Command="{Binding KeyCommand}" CommandParameter="9" />
+                        <Button Grid.Row="1" Grid.Column="0" Text="4" Style="{StaticResource NumpadButton}" Command="{Binding KeyCommand}" CommandParameter="4" />
+                        <Button Grid.Row="1" Grid.Column="1" Text="5" Style="{StaticResource NumpadButton}" Command="{Binding KeyCommand}" CommandParameter="5" />
+                        <Button Grid.Row="1" Grid.Column="2" Text="6" Style="{StaticResource NumpadButton}" Command="{Binding KeyCommand}" CommandParameter="6" />
+                        <Button Grid.Row="2" Grid.Column="0" Text="1" Style="{StaticResource NumpadButton}" Command="{Binding KeyCommand}" CommandParameter="1" />
+                        <Button Grid.Row="2" Grid.Column="1" Text="2" Style="{StaticResource NumpadButton}" Command="{Binding KeyCommand}" CommandParameter="2" />
+                        <Button Grid.Row="2" Grid.Column="2" Text="3" Style="{StaticResource NumpadButton}" Command="{Binding KeyCommand}" CommandParameter="3" />
+                        <Button Grid.Row="3" Grid.Column="0" Text="." Style="{StaticResource NumpadButton}" Command="{Binding KeyCommand}" CommandParameter="." />
+                        <Button Grid.Row="3" Grid.Column="1" Text="0" Style="{StaticResource NumpadButton}" Command="{Binding KeyCommand}" CommandParameter="0" />
+                        <Button Grid.Row="3" Grid.Column="2" Text="Del" Style="{StaticResource NumpadButton}" Command="{Binding BackspaceCommand}" />
+                    </Grid>
+                </HorizontalStackLayout>
+            </Grid>
+        </Grid>
+    </Border>
+</ContentView>
