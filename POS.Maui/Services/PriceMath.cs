@@ -25,6 +25,19 @@ namespace POS.Maui.Services
                 ? total
                 : throw new OverflowException($"Line total overflow: {unitPriceCents} × {quantityMilli}");
         }
-     
+
+        public static bool TryQuantityMilliForAmount(int amountCents, int unitPriceCents, out int quantityMilli)
+        {
+            quantityMilli = 0;
+            if (amountCents <= 0 || unitPriceCents <= 0) return false;
+
+            long numerator = (long)amountCents * 1000;                   
+            long q = (numerator + unitPriceCents / 2) / unitPriceCents;  
+            if (q <= 0 || q > int.MaxValue) return false;
+
+            quantityMilli = (int)q;
+            return true;
+        }
+
     }
 }
