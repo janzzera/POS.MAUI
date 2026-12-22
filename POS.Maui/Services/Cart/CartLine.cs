@@ -17,7 +17,11 @@ namespace POS.Maui.Services.Cart
         string ColorHex)
     {
         public string QuantityDisplay => Formatters.Quantity(QuantityMilli, UnitType);
-        public string DetailDisplay => $"{QuantityDisplay} × {Formatters.Price(UnitPriceCents, UnitType)}";
+        public string DetailDisplay => EntryMode == EntryMode.ByAmount
+            ? $"{Money.Format(RequestedAmountCents ?? LineTotalCents)} worth → {QuantityDisplay} @ {Formatters.Price(UnitPriceCents, UnitType)}"
+            : $"{QuantityDisplay} × {Formatters.Price(UnitPriceCents, UnitType)}";
+
+
         public string LineTotalDisplay => Money.Format(LineTotalCents);
         public Color BadgeColor => Color.FromArgb(ColorHex);
 
@@ -35,6 +39,25 @@ namespace POS.Maui.Services.Cart
             LineTotalCents: PriceMath.LineTotalCents(p.PricePerUnitCents, quantityMilli),
             ColorHex: p.ColorHex);
 
-        // 2.3 will add: public static CartLine ByAmount(ProduceEntity p, int amountCents)
+        public static CartLine ByAmount(ProduceEntity p, int amountCents)
+        {
+            if (p.UnitType != UnitType.Kg)
+                throw new InvalidOperationException("Buy-by-amount is only for items sold per kg.");
+            if (!PriceMath.TryQuantityMilliForAmount(amountCents, p.PricePerUnitCents, out var grams))
+                throw new ArgumentOutOfRangeException(nameof(amountCents), "Amount can't be converted to a weight.");
+
+            return new(
+                LineId: Ids.New(),
+                ProduceId: p.Id,
+                Name: p.Name,
+                UnitType: p.UnitType,
+                UnitPriceCents: p.PricePerUnitCents,
+                UnitCostCents: p.CostPerUnitCents,
+                QuantityMilli: grams,                
+                EntryMode: EntryMode.ByAmount,
+                RequestedAmountCents: amountCents,  
+                LineTotalCents: amountCents,        
+                ColorHex: p.ColorHex);
+        }
     }
 }

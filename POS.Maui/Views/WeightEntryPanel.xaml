@@ -12,22 +12,51 @@
 
         <Grid RowDefinitions="Auto,*" RowSpacing="16">
 
-            <Grid ColumnDefinitions="12,*,Auto" ColumnSpacing="12">
+            <!-- ═════════ Header: badge · name/price · tabs (KG only) · close ═════════ -->
+            <Grid ColumnDefinitions="12,*,Auto,Auto,Auto" ColumnSpacing="12">
                 <BoxView Color="{Binding BadgeColor}" CornerRadius="6" />
                 <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
                     <Label Text="{Binding ProduceName}" FontSize="{StaticResource FontPrice}"
                            FontFamily="OpenSansSemibold" LineBreakMode="TailTruncation" />
                     <Label Text="{Binding UnitPriceDisplay}" TextColor="{StaticResource TextSecondary}" />
                 </VerticalStackLayout>
-                <Button Grid.Column="2" Text="×" FontSize="28" Padding="0" WidthRequest="56"
+
+                <Button Grid.Column="2" Text="By weight" WidthRequest="170"
+                        Style="{StaticResource SegmentButton}"
+                        MinimumHeightRequest="{StaticResource TouchMin}"
+                        IsVisible="{Binding IsWeightMode}"
+                        Command="{Binding SelectWeightTabCommand}">
+                    <Button.Triggers>
+                        <DataTrigger TargetType="Button" Binding="{Binding IsWeightTab}" Value="True">
+                            <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                            <Setter Property="TextColor" Value="{StaticResource White}" />
+                        </DataTrigger>
+                    </Button.Triggers>
+                </Button>
+                <Button Grid.Column="3" Text="By amount ₱" WidthRequest="190"
+                        Style="{StaticResource SegmentButton}"
+                        MinimumHeightRequest="{StaticResource TouchMin}"
+                        IsVisible="{Binding IsWeightMode}"
+                        Command="{Binding SelectAmountTabCommand}">
+                    <Button.Triggers>
+                        <DataTrigger TargetType="Button" Binding="{Binding IsAmountTab}" Value="True">
+                            <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                            <Setter Property="TextColor" Value="{StaticResource White}" />
+                        </DataTrigger>
+                    </Button.Triggers>
+                </Button>
+
+                <Button Grid.Column="4" Text="×" FontSize="28" Padding="0" WidthRequest="56"
                         Style="{StaticResource SecondaryButton}" Command="{Binding CancelCommand}" />
             </Grid>
 
+            <!-- ═════════ Body ═════════ -->
             <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="20">
 
                 <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12">
 
-                    <Border IsVisible="{Binding IsWeightMode}" Padding="16,8"
+                    <!-- WEIGHT TAB: display -->
+                    <Border IsVisible="{Binding WeightTabVisible}" Padding="16,8"
                             BackgroundColor="{StaticResource PageBackground}"
                             Stroke="{StaticResource Outline}" StrokeThickness="2" StrokeShape="RoundRectangle 12">
                         <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
@@ -50,6 +79,38 @@
                         </Grid>
                     </Border>
 
+                    <!-- AMOUNT TAB: display (2.3) -->
+                    <Border IsVisible="{Binding AmountTabVisible}" Padding="16,8"
+                            BackgroundColor="{StaticResource PageBackground}"
+                            Stroke="{StaticResource Outline}" StrokeThickness="2" StrokeShape="RoundRectangle 12">
+                        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="24">
+                            <Label Text="Customer pays" FontSize="{StaticResource FontSmall}"
+                                   TextColor="{StaticResource TextSecondary}" />
+                            <Label Grid.Row="1" Text="{Binding AmountDisplay}"
+                                   FontSize="40" FontFamily="OpenSansSemibold" VerticalOptions="End" />
+
+                            <Label Grid.Column="1" Text="PUT ON SCALE" HorizontalOptions="End"
+                                   FontSize="{StaticResource FontSmall}" FontFamily="OpenSansSemibold"
+                                   TextColor="{StaticResource TextSecondary}" />
+                            <!-- The star of this tab: target scale reading -->
+                            <Label Grid.Column="1" Grid.Row="1" Text="{Binding TargetDisplay}"
+                                   FontSize="72" FontFamily="OpenSansSemibold" FontAttributes="Bold"
+                                   TextColor="{StaticResource TextPrimary}"
+                                   HorizontalOptions="End" LineBreakMode="NoWrap" />
+
+                            <Label Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding HintText}"
+                                   FontSize="{StaticResource FontSmall}" TextColor="{StaticResource TextSecondary}">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding HintIsWarning}" Value="True">
+                                        <Setter Property="TextColor" Value="{StaticResource Warning}" />
+                                        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                        </Grid>
+                    </Border>
+
+                    <!-- COUNT MODE: stepper (2.2) -->
                     <VerticalStackLayout IsVisible="{Binding IsCountMode}" Spacing="8" HorizontalOptions="Center">
                         <HorizontalStackLayout Spacing="32" HorizontalOptions="Center">
                             <Button Text="−" FontSize="56" WidthRequest="120" HeightRequest="120"
@@ -67,7 +128,8 @@
                                HorizontalOptions="Center" />
                     </VerticalStackLayout>
 
-                    <Grid Grid.Row="1" IsVisible="{Binding IsWeightMode}"
+                    <!-- WEIGHT TAB: unit toggle + clear -->
+                    <Grid Grid.Row="1" IsVisible="{Binding WeightTabVisible}"
                           ColumnDefinitions="*,*,*" ColumnSpacing="{StaticResource TouchGap}">
                         <Button Text="grams" Style="{StaticResource SegmentButton}"
                                 Command="{Binding SetUnitCommand}"
@@ -93,6 +155,16 @@
                                 Command="{Binding ClearInputCommand}" />
                     </Grid>
 
+                    <!-- AMOUNT TAB: clear + note (2.3) -->
+                    <Grid Grid.Row="1" IsVisible="{Binding AmountTabVisible}"
+                          ColumnDefinitions="*,2*" ColumnSpacing="{StaticResource TouchGap}">
+                        <Button Text="Clear" Style="{StaticResource SegmentButton}"
+                                Command="{Binding ClearInputCommand}" />
+                        <Label Grid.Column="1" Text="{Binding AmountNote}" VerticalOptions="Center"
+                               FontSize="{StaticResource FontSmall}" TextColor="{StaticResource TextSecondary}" />
+                    </Grid>
+
+                    <!-- Actions (all modes) -->
                     <Grid Grid.Row="3" ColumnDefinitions="*,2*" ColumnSpacing="12">
                         <Button Text="Cancel" Style="{StaticResource SecondaryButton}"
                                 MinimumHeightRequest="{StaticResource TouchLarge}"
@@ -104,19 +176,36 @@
                     </Grid>
                 </Grid>
 
+                <!-- ═════════ Right: presets (per tab) + shared keypad — KG only ═════════ -->
                 <HorizontalStackLayout Grid.Column="1" Spacing="16" IsVisible="{Binding IsWeightMode}">
 
-                    <VerticalStackLayout Spacing="8" WidthRequest="170"
-                                         BindableLayout.ItemsSource="{Binding Presets}">
-                        <BindableLayout.ItemTemplate>
-                            <DataTemplate x:DataType="vm:WeightPreset">
-                                <Button Text="{Binding ButtonText}" Style="{StaticResource PresetButton}"
-                                        FontSize="20" Padding="8" LineBreakMode="WordWrap"
-                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:WeightEntryViewModel}}, Path=PresetCommand}"
-                                        CommandParameter="{Binding .}" />
-                            </DataTemplate>
-                        </BindableLayout.ItemTemplate>
-                    </VerticalStackLayout>
+                    <Grid WidthRequest="170">
+                        <!-- Weight presets: one tap = add -->
+                        <VerticalStackLayout Spacing="8" IsVisible="{Binding WeightTabVisible}"
+                                             BindableLayout.ItemsSource="{Binding Presets}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:WeightPreset">
+                                    <Button Text="{Binding ButtonText}" Style="{StaticResource PresetButton}"
+                                            FontSize="20" Padding="8" LineBreakMode="WordWrap"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:WeightEntryViewModel}}, Path=PresetCommand}"
+                                            CommandParameter="{Binding .}" />
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+
+                        <!-- Amount presets: fill only (2.3) -->
+                        <VerticalStackLayout Spacing="8" IsVisible="{Binding AmountTabVisible}"
+                                             BindableLayout.ItemsSource="{Binding AmountPresets}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:AmountPreset">
+                                    <Button Text="{Binding ButtonText}" Style="{StaticResource PresetButton}"
+                                            FontSize="20" Padding="8" LineBreakMode="WordWrap"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:WeightEntryViewModel}}, Path=PickAmountCommand}"
+                                            CommandParameter="{Binding .}" />
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </Grid>
 
                     <Grid ColumnDefinitions="80,80,80" RowDefinitions="72,72,72,72"
                           ColumnSpacing="8" RowSpacing="8">
