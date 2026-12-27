@@ -27,12 +27,14 @@ public partial class RegisterViewModel : ObservableObject
     public CartService Cart { get; }
     public ObservableCollection<RegisterTile> Tiles { get; } = [];
     public WeightEntryViewModel Entry { get; }
+    public CheckoutViewModel Checkout { get; }
 
-    public RegisterViewModel(ProduceRepository repo, CartService cart, WeightEntryViewModel entry)
+    public RegisterViewModel(ProduceRepository repo, CartService cart, WeightEntryViewModel entry, CheckoutViewModel checkout)
     {
         _repo = repo;
         Cart = cart;
         Entry = entry;
+        Checkout = checkout;
         // Re-evaluate button states whenever the cart changes
         Cart.PropertyChanged += OnCartChanged;
     }
@@ -74,9 +76,7 @@ public partial class RegisterViewModel : ObservableObject
     }
 
     [RelayCommand(CanExecute = nameof(CanUseCart))]
-    private Task CheckoutAsync() =>
-        // Placeholder until Sprint 3 (round-down, cash buttons, utang)
-        Shell.Current.DisplayAlert("Checkout", $"Total {Cart.SubtotalDisplay}. Checkout screen comes in Sprint 3.", "OK");
+    private void OpenCheckout() => Checkout.Open(Cart.SubtotalCents, Cart.ItemCountText);
 
     private bool CanUseCart() => Cart.HasItems;
 
@@ -84,7 +84,7 @@ public partial class RegisterViewModel : ObservableObject
     {
         if (e.PropertyName != nameof(CartService.HasItems)) return;
         ClearCartCommand.NotifyCanExecuteChanged();
-        CheckoutCommand.NotifyCanExecuteChanged();
+        OpenCheckoutCommand.NotifyCanExecuteChanged();
     }
 
     private void ApplyFilter()

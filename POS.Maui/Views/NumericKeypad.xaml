@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:views="clr-namespace:POS.Maui.Views"
+             x:Class="POS.Maui.Views.NumericKeypad"
+             x:Name="Root"
+             x:DataType="views:NumericKeypad"
+             WidthRequest="256" HeightRequest="312">
+
+    <Grid ColumnDefinitions="*,*,*" RowDefinitions="*,*,*,*" ColumnSpacing="8" RowSpacing="8">
+        <Grid.Resources>
+            <Style TargetType="Button" BasedOn="{StaticResource NumpadButton}">
+                <Setter Property="MinimumHeightRequest" Value="{StaticResource TouchMin}" />
+                <Setter Property="MinimumWidthRequest" Value="{StaticResource TouchMin}" />
+            </Style>
+        </Grid.Resources>
+
+        <Button Grid.Row="0" Grid.Column="0" Text="7" Command="{Binding KeyCommand, Source={x:Reference Root}}" CommandParameter="7" />
+        <Button Grid.Row="0" Grid.Column="1" Text="8" Command="{Binding KeyCommand, Source={x:Reference Root}}" CommandParameter="8" />
+        <Button Grid.Row="0" Grid.Column="2" Text="9" Command="{Binding KeyCommand, Source={x:Reference Root}}" CommandParameter="9" />
+        <Button Grid.Row="1" Grid.Column="0" Text="4" Command="{Binding KeyCommand, Source={x:Reference Root}}" CommandParameter="4" />
+        <Button Grid.Row="1" Grid.Column="1" Text="5" Command="{Binding KeyCommand, Source={x:Reference Root}}" CommandParameter="5" />
+        <Button Grid.Row="1" Grid.Column="2" Text="6" Command="{Binding KeyCommand, Source={x:Reference Root}}" CommandParameter="6" />
+        <Button Grid.Row="2" Grid.Column="0" Text="1" Command="{Binding KeyCommand, Source={x:Reference Root}}" CommandParameter="1" />
+        <Button Grid.Row="2" Grid.Column="1" Text="2" Command="{Binding KeyCommand, Source={x:Reference Root}}" CommandParameter="2" />
+        <Button Grid.Row="2" Grid.Column="2" Text="3" Command="{Binding KeyCommand, Source={x:Reference Root}}" CommandParameter="3" />
+        <Button Grid.Row="3" Grid.Column="0" Text="." Command="{Binding KeyCommand, Source={x:Reference Root}}" CommandParameter="." />
+        <Button Grid.Row="3" Grid.Column="1" Text="0" Command="{Binding KeyCommand, Source={x:Reference Root}}" CommandParameter="0" />
+        <Button Grid.Row="3" Grid.Column="2" Text="Del" Command="{Binding BackspaceCommand, Source={x:Reference Root}}" />
+    </Grid>
+</ContentView>

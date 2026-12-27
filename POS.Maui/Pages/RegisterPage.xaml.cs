@@ -21,6 +21,12 @@ public partial class RegisterPage : ContentPage
             if (e.PropertyName == nameof(WeightEntryViewModel.IsOpen) && _vm.Entry.IsOpen)
                 SearchEntry.Unfocus();  
         };
+
+        _vm.Checkout.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(CheckoutViewModel.IsOpen) && _vm.Checkout.IsOpen)
+                SearchEntry.Unfocus();
+        };
     }
 
     protected override async void OnAppearing()
@@ -54,6 +60,11 @@ public partial class RegisterPage : ContentPage
 
     protected override bool OnBackButtonPressed()
     {
+        if (_vm.Checkout.IsOpen)
+        {
+            _vm.Checkout.CancelCommand.Execute(null);
+            return true;
+        }
         if (_vm.Entry.IsOpen)
         {
             _vm.Entry.CancelCommand.Execute(null);

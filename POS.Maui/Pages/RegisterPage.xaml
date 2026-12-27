@@ -128,7 +128,7 @@
                     <Label Text="Subtotal" FontSize="{StaticResource FontPrice}" VerticalOptions="Center" />
                     <Label Grid.Column="1" Text="{Binding Cart.SubtotalDisplay}" Style="{StaticResource TotalLabel}" />
                 </Grid>
-                <Button Text="CHECKOUT" Command="{Binding CheckoutCommand}"
+                <Button Text="CHECKOUT" Command="{Binding OpenCheckoutCommand}"
                         MinimumHeightRequest="80" FontSize="28" FontFamily="OpenSansSemibold" />
             </VerticalStackLayout>
         </Grid>
@@ -143,6 +143,14 @@
 
             <views:WeightEntryPanel BindingContext="{Binding Entry}"
                             Margin="32,24" VerticalOptions="Center" />
+        </Grid>
+
+        <!-- Checkout modal -->
+        <Grid Grid.ColumnSpan="3" IsVisible="{Binding Checkout.IsOpen}">
+            <BoxView Color="#99000000" />
+            
+            <views:CheckoutPanel BindingContext="{Binding Checkout}"
+                         Margin="32,24" VerticalOptions="Center" />
         </Grid>
     </Grid>
 </ContentPage>
