@@ -147,8 +147,12 @@
 
         <!-- Checkout modal -->
         <Grid Grid.ColumnSpan="3" IsVisible="{Binding Checkout.IsOpen}">
-            <BoxView Color="#99000000" />
-            
+            <BoxView Color="#99000000">
+                <BoxView.GestureRecognizers>
+                    <TapGestureRecognizer />
+                </BoxView.GestureRecognizers>
+            </BoxView>
+
             <views:CheckoutPanel BindingContext="{Binding Checkout}"
                          Margin="32,24" VerticalOptions="Center" />
         </Grid>
