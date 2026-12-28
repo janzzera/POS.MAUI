@@ -10,128 +10,134 @@
             Stroke="{StaticResource Outline}" StrokeThickness="2"
             StrokeShape="RoundRectangle 20" Padding="20">
 
-        <Grid RowDefinitions="Auto,*" RowSpacing="16">
+        <Grid>
+              
+            <Grid RowDefinitions="Auto,*" RowSpacing="16" IsVisible="{Binding IsReviewStep}">
 
-            <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="12">
-                <VerticalStackLayout VerticalOptions="Center">
-                    <Label Text="Checkout" FontSize="{StaticResource FontPrice}" FontFamily="OpenSansSemibold" />
-                    <Label Text="{Binding ItemCountText}" TextColor="{StaticResource TextSecondary}" />
-                </VerticalStackLayout>
-
-                <Button Grid.Column="1" Text="Haggled price" WidthRequest="190"
-                        Style="{StaticResource SegmentButton}" MinimumHeightRequest="{StaticResource TouchMin}"
-                        Command="{Binding SelectPriceModeCommand}">
-                    <Button.Triggers>
-                        <DataTrigger TargetType="Button" Binding="{Binding IsPriceMode}" Value="True">
-                            <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
-                            <Setter Property="TextColor" Value="{StaticResource White}" />
-                        </DataTrigger>
-                    </Button.Triggers>
-                </Button>
-                <Button Grid.Column="2" Text="Amount off" WidthRequest="170"
-                        Style="{StaticResource SegmentButton}" MinimumHeightRequest="{StaticResource TouchMin}"
-                        Command="{Binding SelectAmountOffModeCommand}">
-                    <Button.Triggers>
-                        <DataTrigger TargetType="Button" Binding="{Binding IsAmountOffMode}" Value="True">
-                            <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
-                            <Setter Property="TextColor" Value="{StaticResource White}" />
-                        </DataTrigger>
-                    </Button.Triggers>
-                </Button>
-
-                <Button Grid.Column="3" Text="×" FontSize="28" Padding="0" WidthRequest="56"
-                        Style="{StaticResource SecondaryButton}" Command="{Binding CancelCommand}" />
-            </Grid>
-
-            <Grid Grid.Row="1" ColumnDefinitions="*,230,Auto" ColumnSpacing="20">
-
-                <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="6">
-                    <Label Text="TOTAL" FontSize="{StaticResource FontSmall}" FontFamily="OpenSansSemibold"
-                           TextColor="{StaticResource TextSecondary}" />
-
-                    <Label Grid.Row="1" Text="{Binding CalculatedDisplay}"
-                           FontSize="56" FontFamily="OpenSansSemibold" TextColor="{StaticResource TextPrimary}">
-                        <Label.Triggers>
-                            <DataTrigger TargetType="Label" Binding="{Binding HasDiscount}" Value="True">
-                                <Setter Property="FontSize" Value="36" />
-                                <Setter Property="TextColor" Value="{StaticResource TextSecondary}" />
-                                <Setter Property="TextDecorations" Value="Strikethrough" />
-                            </DataTrigger>
-                        </Label.Triggers>
-                    </Label>
-
-                    <Grid Grid.Row="2" ColumnDefinitions="*,Auto" IsVisible="{Binding HasDiscount}">
-                        <Label Text="{Binding DiscountLabel}" TextColor="{StaticResource Warning}"
-                               FontFamily="OpenSansSemibold" VerticalOptions="Center" />
-                        <Label Grid.Column="1" Text="{Binding DiscountDisplay}" TextColor="{StaticResource Warning}"
-                               FontFamily="OpenSansSemibold" FontSize="{StaticResource FontPrice}" />
-                    </Grid>
-
-                    <VerticalStackLayout Grid.Row="3" VerticalOptions="Center" IsVisible="{Binding HasDiscount}">
-                        <Label Text="CUSTOMER PAYS" FontSize="{StaticResource FontSmall}" FontFamily="OpenSansSemibold"
-                               TextColor="{StaticResource TextSecondary}" />
-                        <Label Text="{Binding FinalDisplay}" FontSize="{StaticResource FontChange}"
-                               FontFamily="OpenSansSemibold" TextColor="{StaticResource Primary}" />
+                <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="12">
+                    <VerticalStackLayout VerticalOptions="Center">
+                        <Label Text="Checkout" FontSize="{StaticResource FontPrice}" FontFamily="OpenSansSemibold" />
+                        <Label Text="{Binding ItemCountText}" TextColor="{StaticResource TextSecondary}" />
                     </VerticalStackLayout>
 
-                    <Grid Grid.Row="4" ColumnDefinitions="*,2*" ColumnSpacing="12">
-                        <Button Text="Back to cart" Style="{StaticResource SecondaryButton}"
-                                MinimumHeightRequest="{StaticResource TouchLarge}"
-                                Command="{Binding CancelCommand}" />
-                        <Button Grid.Column="1" Text="{Binding PayButtonText}"
-                                FontSize="26" FontFamily="OpenSansSemibold"
-                                MinimumHeightRequest="{StaticResource TouchLarge}"
-                                Command="{Binding PayCommand}" />
-                    </Grid>
+                    <Button Grid.Column="1" Text="Haggled price" WidthRequest="190"
+                            Style="{StaticResource SegmentButton}" MinimumHeightRequest="{StaticResource TouchMin}"
+                            Command="{Binding SelectPriceModeCommand}">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding IsPriceMode}" Value="True">
+                                <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                                <Setter Property="TextColor" Value="{StaticResource White}" />
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                    <Button Grid.Column="2" Text="Amount off" WidthRequest="170"
+                            Style="{StaticResource SegmentButton}" MinimumHeightRequest="{StaticResource TouchMin}"
+                            Command="{Binding SelectAmountOffModeCommand}">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding IsAmountOffMode}" Value="True">
+                                <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                                <Setter Property="TextColor" Value="{StaticResource White}" />
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+
+                    <Button Grid.Column="3" Text="×" FontSize="28" Padding="0" WidthRequest="56"
+                            Style="{StaticResource SecondaryButton}" Command="{Binding CancelCommand}" />
                 </Grid>
 
-                <VerticalStackLayout Grid.Column="1" Spacing="8">
-                    <Label Text="Quick round-down" FontFamily="OpenSansSemibold" />
-                    <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding RoundOptions}">
-                        <BindableLayout.ItemTemplate>
-                            <DataTemplate x:DataType="vm:RoundOption">
-                                <Button Text="{Binding ButtonText}" Style="{StaticResource PresetButton}"
-                                        FontSize="18" Padding="8" LineBreakMode="WordWrap"
-                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CheckoutViewModel}}, Path=ApplyRoundCommand}"
-                                        CommandParameter="{Binding .}">
-                                    <Button.Triggers>
-                                        <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
-                                            <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
-                                            <Setter Property="TextColor" Value="{StaticResource White}" />
-                                        </DataTrigger>
-                                    </Button.Triggers>
-                                </Button>
-                            </DataTemplate>
-                        </BindableLayout.ItemTemplate>
-                    </VerticalStackLayout>
-                    <Button Text="No discount" Style="{StaticResource SecondaryButton}"
-                            Command="{Binding ClearDiscountCommand}" />
-                </VerticalStackLayout>
+                <Grid Grid.Row="1" ColumnDefinitions="*,230,Auto" ColumnSpacing="20">
 
-                <VerticalStackLayout Grid.Column="2" Spacing="8" WidthRequest="256">
-                    <Border Padding="12,6" BackgroundColor="{StaticResource PageBackground}"
-                            Stroke="{StaticResource Outline}" StrokeThickness="2" StrokeShape="RoundRectangle 12">
-                        <VerticalStackLayout>
-                            <Label Text="{Binding ManualCaption}" FontSize="{StaticResource FontSmall}"
-                                   TextColor="{StaticResource TextSecondary}" />
-                            <Label Text="{Binding ManualDisplay}" FontSize="40" FontFamily="OpenSansSemibold" />
-                            <Label Text="{Binding HintText}" FontSize="{StaticResource FontSmall}"
-                                   TextColor="{StaticResource TextSecondary}">
-                                <Label.Triggers>
-                                    <DataTrigger TargetType="Label" Binding="{Binding HintIsWarning}" Value="True">
-                                        <Setter Property="TextColor" Value="{StaticResource Warning}" />
-                                        <Setter Property="FontFamily" Value="OpenSansSemibold" />
-                                    </DataTrigger>
-                                </Label.Triggers>
-                            </Label>
+                    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="6">
+                        <Label Text="TOTAL" FontSize="{StaticResource FontSmall}" FontFamily="OpenSansSemibold"
+                                TextColor="{StaticResource TextSecondary}" />
+
+                        <Label Grid.Row="1" Text="{Binding CalculatedDisplay}"
+                                FontSize="56" FontFamily="OpenSansSemibold" TextColor="{StaticResource TextPrimary}">
+                            <Label.Triggers>
+                                <DataTrigger TargetType="Label" Binding="{Binding HasDiscount}" Value="True">
+                                    <Setter Property="FontSize" Value="36" />
+                                    <Setter Property="TextColor" Value="{StaticResource TextSecondary}" />
+                                    <Setter Property="TextDecorations" Value="Strikethrough" />
+                                </DataTrigger>
+                            </Label.Triggers>
+                        </Label>
+
+                        <Grid Grid.Row="2" ColumnDefinitions="*,Auto" IsVisible="{Binding HasDiscount}">
+                            <Label Text="{Binding DiscountLabel}" TextColor="{StaticResource Warning}"
+                                    FontFamily="OpenSansSemibold" VerticalOptions="Center" />
+                            <Label Grid.Column="1" Text="{Binding DiscountDisplay}" TextColor="{StaticResource Warning}"
+                                    FontFamily="OpenSansSemibold" FontSize="{StaticResource FontPrice}" />
+                        </Grid>
+
+                        <VerticalStackLayout Grid.Row="3" VerticalOptions="Center" IsVisible="{Binding HasDiscount}">
+                            <Label Text="CUSTOMER PAYS" FontSize="{StaticResource FontSmall}" FontFamily="OpenSansSemibold"
+                                    TextColor="{StaticResource TextSecondary}" />
+                            <Label Text="{Binding FinalDisplay}" FontSize="{StaticResource FontChange}"
+                                    FontFamily="OpenSansSemibold" TextColor="{StaticResource Primary}" />
                         </VerticalStackLayout>
-                    </Border>
 
-                    <views:NumericKeypad HeightRequest="264"
-                                         KeyCommand="{Binding KeyCommand}"
-                                         BackspaceCommand="{Binding BackspaceCommand}" />
-                </VerticalStackLayout>
+                        <Grid Grid.Row="4" ColumnDefinitions="*,2*" ColumnSpacing="12">
+                            <Button Text="Back to cart" Style="{StaticResource SecondaryButton}"
+                                    MinimumHeightRequest="{StaticResource TouchLarge}"
+                                    Command="{Binding CancelCommand}" />
+                            <Button Grid.Column="1" Text="{Binding PayButtonText}"
+                                    FontSize="26" FontFamily="OpenSansSemibold"
+                                    MinimumHeightRequest="{StaticResource TouchLarge}"
+                                    Command="{Binding PayCommand}" />
+                        </Grid>
+                    </Grid>
+
+                    <VerticalStackLayout Grid.Column="1" Spacing="8">
+                        <Label Text="Quick round-down" FontFamily="OpenSansSemibold" />
+                        <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding RoundOptions}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:RoundOption">
+                                    <Button Text="{Binding ButtonText}" Style="{StaticResource PresetButton}"
+                                            FontSize="18" Padding="8" LineBreakMode="WordWrap"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CheckoutViewModel}}, Path=ApplyRoundCommand}"
+                                            CommandParameter="{Binding .}">
+                                        <Button.Triggers>
+                                            <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
+                                                <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                                                <Setter Property="TextColor" Value="{StaticResource White}" />
+                                            </DataTrigger>
+                                        </Button.Triggers>
+                                    </Button>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                        <Button Text="No discount" Style="{StaticResource SecondaryButton}"
+                                Command="{Binding ClearDiscountCommand}" />
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Grid.Column="2" Spacing="8" WidthRequest="256">
+                        <Border Padding="12,6" BackgroundColor="{StaticResource PageBackground}"
+                                Stroke="{StaticResource Outline}" StrokeThickness="2" StrokeShape="RoundRectangle 12">
+                            <VerticalStackLayout>
+                                <Label Text="{Binding ManualCaption}" FontSize="{StaticResource FontSmall}"
+                                        TextColor="{StaticResource TextSecondary}" />
+                                <Label Text="{Binding ManualDisplay}" FontSize="40" FontFamily="OpenSansSemibold" />
+                                <Label Text="{Binding HintText}" FontSize="{StaticResource FontSmall}"
+                                        TextColor="{StaticResource TextSecondary}">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding HintIsWarning}" Value="True">
+                                            <Setter Property="TextColor" Value="{StaticResource Warning}" />
+                                            <Setter Property="FontFamily" Value="OpenSansSemibold" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <views:NumericKeypad HeightRequest="264"
+                                                KeyCommand="{Binding KeyCommand}"
+                                                BackspaceCommand="{Binding BackspaceCommand}" />
+                    </VerticalStackLayout>
+                </Grid>
             </Grid>
+
+            <views:PaymentStepView BindingContext="{Binding Payment}"
+                                   IsVisible="{Binding Source={RelativeSource AncestorType={x:Type vm:CheckoutViewModel}}, Path=IsPaymentStep}" />
         </Grid>
     </Border>
 </ContentView>

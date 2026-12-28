@@ -86,6 +86,19 @@ namespace POS.Maui.ViewModels
 
         public bool HintIsWarning => LimitMessage is not null || IsBigDiscount;
 
+        public PaymentViewModel Payment { get; }
+
+        [ObservableProperty, NotifyPropertyChangedFor(nameof(IsReviewStep))]
+        private bool isPaymentStep;
+        public bool IsReviewStep => !IsPaymentStep;
+
+        public CheckoutViewModel(PaymentViewModel payment)
+        {
+            Payment = payment;
+            Payment.BackRequested = () => IsPaymentStep = false;
+            Payment.CloseRequested = () => IsOpen = false;
+        }
+
         public void Open(int calculatedTotalCents, string itemCountText)
         {
             if (calculatedTotalCents <= 0) return;
@@ -114,6 +127,7 @@ namespace POS.Maui.ViewModels
             }
 
             Refresh();
+            IsPaymentStep = false;
             IsOpen = true;
         }
 
@@ -181,19 +195,22 @@ namespace POS.Maui.ViewModels
         }
 
         [RelayCommand]
-        private void Cancel() => IsOpen = false;  
+        private void Cancel()
+        {
+            if (IsPaymentStep && !Payment.IsCompleted)
+            {
+                IsPaymentStep = false;   
+                return;
+            }
+            IsOpen = false;
+        } 
 
         [RelayCommand]
-        private async Task PayAsync()
+        private void Pay()
         {
             var draft = CheckoutDraft.Create(CalculatedTotalCents, DiscountCents, DiscountType);
-
-            // TEMPORARY (3.1): Task 3.2 replaces this with the payment step
-            // (fast cash buttons + change, e-wallet, utang) and saves the sale.
-            await Shell.Current.DisplayAlert("Payment comes in 3.2",
-                $"Calculated: {Money.Format(draft.CalculatedTotalCents)}\n" +
-                $"Discount: {Money.Format(draft.DiscountCents)} ({draft.DiscountType})\n" +
-                $"Customer pays: {Money.Format(draft.FinalTotalCents)}", "OK");
+            Payment.Open(draft);
+            IsPaymentStep = true;
         }
 
         private static readonly string[] ComputedProps =

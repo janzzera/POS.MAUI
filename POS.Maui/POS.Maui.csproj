@@ -91,6 +91,9 @@
 	  <MauiXaml Update="Views\NumericKeypad.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
+	  <MauiXaml Update="Views\PaymentStepView.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
 	  <MauiXaml Update="Views\WeightEntryPanel.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>

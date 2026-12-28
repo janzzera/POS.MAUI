@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:POS.Maui.ViewModels"
+             xmlns:views="clr-namespace:POS.Maui.Views"
+             xmlns:entities="clr-namespace:POS.Maui.Data.Entities"
+             x:Class="POS.Maui.Views.PaymentStepView"
+             x:DataType="vm:PaymentViewModel">
+
+    <Grid RowDefinitions="Auto,*" RowSpacing="16">
+
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto" ColumnSpacing="10"
+              IsVisible="{Binding IsActive}">
+
+            <Button Text="← Back" Style="{StaticResource SecondaryButton}"
+                    MinimumHeightRequest="{StaticResource TouchMin}"
+                    Command="{Binding GoBackCommand}" />
+
+            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                <Label Text="Payment" FontSize="{StaticResource FontPrice}" FontFamily="OpenSansSemibold" />
+                <Label Text="{Binding HeaderSummary}" TextColor="{StaticResource TextSecondary}" />
+            </VerticalStackLayout>
+
+            <Button Grid.Column="2" Text="Cash" WidthRequest="120"
+                    Style="{StaticResource SegmentButton}" MinimumHeightRequest="{StaticResource TouchMin}"
+                    Command="{Binding SelectMethodCommand}"
+                    CommandParameter="{x:Static entities:PaymentType.Cash}">
+                <Button.Triggers>
+                    <DataTrigger TargetType="Button" Binding="{Binding IsCashSelected}" Value="True">
+                        <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                        <Setter Property="TextColor" Value="{StaticResource White}" />
+                    </DataTrigger>
+                </Button.Triggers>
+            </Button>
+
+            <Button Grid.Column="3" Text="E-Wallet" WidthRequest="140"
+                    Style="{StaticResource SegmentButton}" MinimumHeightRequest="{StaticResource TouchMin}"
+                    Command="{Binding SelectMethodCommand}"
+                    CommandParameter="{x:Static entities:PaymentType.EWallet}">
+                <Button.Triggers>
+                    <DataTrigger TargetType="Button" Binding="{Binding IsEWalletSelected}" Value="True">
+                        <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                        <Setter Property="TextColor" Value="{StaticResource White}" />
+                    </DataTrigger>
+                </Button.Triggers>
+            </Button>
+
+            <Button Grid.Column="4" Text="Credit Tab" WidthRequest="155"
+                    Style="{StaticResource SegmentButton}" MinimumHeightRequest="{StaticResource TouchMin}"
+                    Command="{Binding SelectMethodCommand}"
+                    CommandParameter="{x:Static entities:PaymentType.CreditTab}">
+                <Button.Triggers>
+                    <DataTrigger TargetType="Button" Binding="{Binding IsCreditTabSelected}" Value="True">
+                        <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                        <Setter Property="TextColor" Value="{StaticResource White}" />
+                    </DataTrigger>
+                </Button.Triggers>
+            </Button>
+
+            <Button Grid.Column="5" Text="×" FontSize="28" Padding="0" WidthRequest="56"
+                    Style="{StaticResource SecondaryButton}" Command="{Binding DoneCommand}" />
+        </Grid>
+
+        <Grid Grid.Row="1" ColumnDefinitions="*,190,Auto" ColumnSpacing="20"
+              IsVisible="{Binding IsCash}">
+
+            <Grid RowDefinitions="Auto,Auto,*,Auto,Auto" RowSpacing="10">
+
+                <HorizontalStackLayout Spacing="12" VerticalOptions="Center">
+                    <Label Text="DUE:" FontFamily="OpenSansSemibold" TextColor="{StaticResource TextSecondary}"
+                           VerticalOptions="Center" />
+                    <Label Text="{Binding AmountDueDisplay}" FontSize="32" FontFamily="OpenSansSemibold" />
+                    <Label Text="{Binding DiscountSummary}" FontSize="{StaticResource FontSmall}"
+                           TextColor="{StaticResource Warning}" VerticalOptions="Center"
+                           IsVisible="{Binding HasDiscount}" />
+                </HorizontalStackLayout>
+
+                <Border Grid.Row="1" Padding="14,8" BackgroundColor="{StaticResource PageBackground}"
+                        Stroke="{StaticResource Outline}" StrokeThickness="2" StrokeShape="RoundRectangle 12">
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                        <VerticalStackLayout>
+                            <Label Text="CASH TENDERED" FontSize="{StaticResource FontSmall}"
+                                   TextColor="{StaticResource TextSecondary}" />
+                            <Label Text="{Binding TenderedDisplay}" FontSize="40" FontFamily="OpenSansSemibold" />
+                        </VerticalStackLayout>
+                        <Button Grid.Column="1" Text="Clear" Style="{StaticResource SecondaryButton}"
+                                VerticalOptions="Center" Command="{Binding ClearTenderedCommand}" />
+                        <Label Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource WarningLabel}"
+                               Text="{Binding LimitMessage}" />
+                    </Grid>
+                </Border>
+
+                <VerticalStackLayout Grid.Row="2" VerticalOptions="Center" Spacing="4">
+                    <Label Text="{Binding ChangeCaption}" FontSize="{StaticResource FontSmall}"
+                           FontFamily="OpenSansSemibold" TextColor="{StaticResource TextSecondary}" />
+                    <Border Stroke="{StaticResource Outline}" StrokeThickness="2" StrokeShape="RoundRectangle 12"
+                            BackgroundColor="{StaticResource ChangeHighlight}" Padding="16,6">
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding HasSufficientCash}" Value="False">
+                                <Setter Property="BackgroundColor" Value="{StaticResource PageBackground}" />
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <Label Text="{Binding ChangeDisplay}"
+                               FontSize="{StaticResource FontChange}" FontFamily="OpenSansSemibold"
+                               FontAttributes="Bold" TextColor="{StaticResource TextPrimary}"
+                               HorizontalTextAlignment="Center" LineBreakMode="NoWrap">
+                            <Label.Triggers>
+                                <DataTrigger TargetType="Label" Binding="{Binding HasSufficientCash}" Value="False">
+                                    <Setter Property="FontSize" Value="40" />
+                                    <Setter Property="TextColor" Value="{StaticResource Danger}" />
+                                </DataTrigger>
+                            </Label.Triggers>
+                        </Label>
+                    </Border>
+                </VerticalStackLayout>
+
+                <Label Grid.Row="3" Style="{StaticResource ErrorLabel}" Text="{Binding ErrorMessage}" />
+
+                <Button Grid.Row="4" Text="{Binding CompleteButtonText}"
+                        FontSize="26" FontFamily="OpenSansSemibold"
+                        MinimumHeightRequest="{StaticResource TouchLarge}"
+                        Command="{Binding CompleteSaleCommand}" />
+            </Grid>
+
+            <VerticalStackLayout Grid.Column="1" Spacing="8" VerticalOptions="Center">
+                <Button Text="{Binding ExactButtonText}" Style="{StaticResource PresetButton}"
+                        MinimumHeightRequest="64" FontSize="20" Padding="6" LineBreakMode="WordWrap"
+                        Command="{Binding ExactCommand}" />
+                <Button Text="+₱50" Style="{StaticResource PresetButton}"
+                        MinimumHeightRequest="{StaticResource TouchMin}"
+                        Command="{Binding AddBillCommand}" CommandParameter="50" />
+                <Button Text="+₱100" Style="{StaticResource PresetButton}"
+                        MinimumHeightRequest="{StaticResource TouchMin}"
+                        Command="{Binding AddBillCommand}" CommandParameter="100" />
+                <Button Text="+₱500" Style="{StaticResource PresetButton}"
+                        MinimumHeightRequest="{StaticResource TouchMin}"
+                        Command="{Binding AddBillCommand}" CommandParameter="500" />
+                <Button Text="+₱1,000" Style="{StaticResource PresetButton}"
+                        MinimumHeightRequest="{StaticResource TouchMin}"
+                        Command="{Binding AddBillCommand}" CommandParameter="1000" />
+            </VerticalStackLayout>
+
+            <views:NumericKeypad Grid.Column="2" HeightRequest="304" VerticalOptions="Center"
+                                 KeyCommand="{Binding KeyCommand}"
+                                 BackspaceCommand="{Binding BackspaceCommand}" />
+        </Grid>
+
+
+        <VerticalStackLayout Grid.Row="1" IsVisible="{Binding IsEWallet}"
+                             VerticalOptions="Center" HorizontalOptions="Center"
+                             Spacing="16" WidthRequest="520">
+            <Label Text="E-WALLET PAYMENT" FontFamily="OpenSansSemibold"
+                   TextColor="{StaticResource TextSecondary}" HorizontalOptions="Center" />
+            <Label Text="{Binding AmountDueDisplay}" FontSize="{StaticResource FontChange}"
+                   FontFamily="OpenSansSemibold" TextColor="{StaticResource Primary}"
+                   HorizontalOptions="Center" />
+            <Label Text="Confirm the customer's GCash / Maya transfer on your phone, then tap Complete."
+                   TextColor="{StaticResource TextSecondary}" HorizontalTextAlignment="Center" />
+            <Label Style="{StaticResource ErrorLabel}" Text="{Binding ErrorMessage}" HorizontalTextAlignment="Center" />
+            <Button Text="{Binding CompleteButtonText}" FontSize="26" FontFamily="OpenSansSemibold"
+                    MinimumHeightRequest="{StaticResource TouchLarge}"
+                    Command="{Binding CompleteSaleCommand}" />
+        </VerticalStackLayout>
+
+        <!-- CREDIT TAB (placeholder for Task 3.3) -->
+        <VerticalStackLayout Grid.Row="1" IsVisible="{Binding IsCreditTab}"
+                             VerticalOptions="Center" HorizontalOptions="Center"
+                             Spacing="16" WidthRequest="520">
+            <Label Text="UTANG / CREDIT TAB" FontFamily="OpenSansSemibold"
+                   TextColor="{StaticResource Warning}" HorizontalOptions="Center" />
+            <Label Text="{Binding AmountDueDisplay}" FontSize="{StaticResource FontChange}"
+                   FontFamily="OpenSansSemibold" TextColor="{StaticResource TextPrimary}"
+                   HorizontalOptions="Center" />
+            <Label Text="Customer picker &amp; credit ledger will be wired here in Task 3.3."
+                   TextColor="{StaticResource TextSecondary}" HorizontalTextAlignment="Center" />
+            <Button Text="{Binding CompleteButtonText}"
+                    MinimumHeightRequest="{StaticResource TouchLarge}"
+                    Command="{Binding CompleteSaleCommand}" />
+        </VerticalStackLayout>
+
+        <VerticalStackLayout Grid.Row="0" Grid.RowSpan="2" IsVisible="{Binding IsCompleted}"
+                             VerticalOptions="Center" HorizontalOptions="Center"
+                             Spacing="16" WidthRequest="560">
+            <Label Text="{Binding DoneTitle}" FontSize="36" FontFamily="OpenSansSemibold"
+                   TextColor="{StaticResource Primary}" HorizontalOptions="Center" />
+            <Label Text="{Binding DoneSubtitle}" FontSize="24"
+                   TextColor="{StaticResource TextSecondary}" HorizontalOptions="Center" />
+
+            <VerticalStackLayout IsVisible="{Binding DoneHasCashChange}" Spacing="4">
+                <Label Text="HAND OVER CHANGE" FontSize="{StaticResource FontSmall}"
+                       FontFamily="OpenSansSemibold" TextColor="{StaticResource TextSecondary}"
+                       HorizontalOptions="Center" />
+                <Label Text="{Binding DoneChangeDisplay}" Style="{StaticResource ChangeLabel}" />
+            </VerticalStackLayout>
+
+            <Button Text="NEXT CUSTOMER" FontSize="28" FontFamily="OpenSansSemibold"
+                    MinimumHeightRequest="80" Margin="0,12,0,0"
+                    Command="{Binding DoneCommand}" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentView>
