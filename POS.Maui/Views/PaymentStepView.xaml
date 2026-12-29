@@ -4,6 +4,7 @@
              xmlns:vm="clr-namespace:POS.Maui.ViewModels"
              xmlns:views="clr-namespace:POS.Maui.Views"
              xmlns:entities="clr-namespace:POS.Maui.Data.Entities"
+             xmlns:repos="clr-namespace:POS.Maui.Data.Repositories"
              x:Class="POS.Maui.Views.PaymentStepView"
              x:DataType="vm:PaymentViewModel">
 
@@ -162,21 +163,114 @@
                     Command="{Binding CompleteSaleCommand}" />
         </VerticalStackLayout>
 
-        <!-- CREDIT TAB (placeholder for Task 3.3) -->
-        <VerticalStackLayout Grid.Row="1" IsVisible="{Binding IsCreditTab}"
-                             VerticalOptions="Center" HorizontalOptions="Center"
-                             Spacing="16" WidthRequest="520">
-            <Label Text="UTANG / CREDIT TAB" FontFamily="OpenSansSemibold"
-                   TextColor="{StaticResource Warning}" HorizontalOptions="Center" />
-            <Label Text="{Binding AmountDueDisplay}" FontSize="{StaticResource FontChange}"
-                   FontFamily="OpenSansSemibold" TextColor="{StaticResource TextPrimary}"
-                   HorizontalOptions="Center" />
-            <Label Text="Customer picker &amp; credit ledger will be wired here in Task 3.3."
-                   TextColor="{StaticResource TextSecondary}" HorizontalTextAlignment="Center" />
-            <Button Text="{Binding CompleteButtonText}"
-                    MinimumHeightRequest="{StaticResource TouchLarge}"
-                    Command="{Binding CompleteSaleCommand}" />
-        </VerticalStackLayout>
+        <!-- ═════════ BODY 3: CREDIT TAB (Utang) ═════════ -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="20"
+              IsVisible="{Binding IsCreditTab}">
+
+            <!-- Left: Due · Customer Name · Optional Phone · Balance preview · Charge -->
+            <Grid RowDefinitions="Auto,Auto,Auto,*,Auto,Auto" RowSpacing="10">
+
+                <HorizontalStackLayout Spacing="12" VerticalOptions="Center">
+                    <Label Text="DUE:" FontFamily="OpenSansSemibold" TextColor="{StaticResource TextSecondary}"
+                           VerticalOptions="Center" />
+                    <Label Text="{Binding AmountDueDisplay}" FontSize="32" FontFamily="OpenSansSemibold" />
+                    <Label Text="{Binding DiscountSummary}" FontSize="{StaticResource FontSmall}"
+                           TextColor="{StaticResource Warning}" VerticalOptions="Center"
+                           IsVisible="{Binding HasDiscount}" />
+                </HorizontalStackLayout>
+
+                <!-- Required customer name input -->
+                <VerticalStackLayout Grid.Row="1" Spacing="4">
+                    <Label Text="Customer name *" FontFamily="OpenSansSemibold" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Entry Placeholder="Type buyer name or tap a regular…"
+                               Text="{Binding CustomerName}"
+                               MaxLength="60" ReturnType="Done" />
+                        <Button Grid.Column="1" Text="Clear" Style="{StaticResource SecondaryButton}"
+                                IsVisible="{Binding HasCustomerName}"
+                                Command="{Binding ClearCustomerCommand}" />
+                    </Grid>
+                </VerticalStackLayout>
+
+                <!-- Optional phone (only when creating a brand-new buyer) -->
+                <VerticalStackLayout Grid.Row="2" Spacing="4" IsVisible="{Binding IsNewCustomer}">
+                    <Label Text="Phone number (optional)" FontSize="{StaticResource FontSmall}"
+                           TextColor="{StaticResource TextSecondary}" />
+                    <Entry Placeholder="e.g. 0917-123-4567"
+                           Text="{Binding CustomerPhone}" Keyboard="Telephone" MaxLength="20" />
+                </VerticalStackLayout>
+
+                <!-- Balance preview -->
+                <Border Grid.Row="3" VerticalOptions="Center" Padding="14,10"
+                        BackgroundColor="{StaticResource PageBackground}"
+                        Stroke="{StaticResource Outline}" StrokeThickness="2" StrokeShape="RoundRectangle 12">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="{Binding CreditBalanceCaption}" FontSize="{StaticResource FontSmall}"
+                               TextColor="{StaticResource TextSecondary}" />
+                        <Label Text="{Binding CreditProjectedDisplay}" FontSize="{StaticResource FontPrice}"
+                               FontFamily="OpenSansSemibold" TextColor="{StaticResource Warning}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Label Grid.Row="4" Style="{StaticResource ErrorLabel}" Text="{Binding ErrorMessage}" />
+
+                <Button Grid.Row="5" Text="{Binding CompleteButtonText}"
+                        FontSize="24" FontFamily="OpenSansSemibold"
+                        MinimumHeightRequest="{StaticResource TouchLarge}"
+                        Command="{Binding CompleteSaleCommand}" />
+            </Grid>
+
+            <!-- Right: Autocomplete suggestions (regular buyers) -->
+            <Grid Grid.Column="1" RowDefinitions="Auto,*" RowSpacing="8">
+                <Label Text="Regular buyers (tap to select)" FontFamily="OpenSansSemibold" />
+
+                <Border Grid.Row="1" BackgroundColor="{StaticResource PageBackground}"
+                        Stroke="{StaticResource Outline}" StrokeThickness="2" StrokeShape="RoundRectangle 12"
+                        Padding="8">
+                    <CollectionView ItemsSource="{Binding CustomerSuggestions}" SelectionMode="None">
+                        <CollectionView.EmptyView>
+                            <Label Text="No matching buyers. Saving will create a new tab."
+                                   TextColor="{StaticResource TextSecondary}"
+                                   HorizontalTextAlignment="Center" Margin="16,32" />
+                        </CollectionView.EmptyView>
+
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="repos:CustomerBalanceRow">
+                                <Border BackgroundColor="{StaticResource Surface}"
+                                        Stroke="{StaticResource Gray200}" StrokeThickness="1"
+                                        StrokeShape="RoundRectangle 10" Padding="12,8" Margin="0,0,0,8"
+                                        MinimumHeightRequest="{StaticResource TouchMin}">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:PaymentViewModel}}, Path=PickCustomerCommand}"
+                                            CommandParameter="{Binding .}" />
+                                    </Border.GestureRecognizers>
+
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                        <VerticalStackLayout VerticalOptions="Center">
+                                            <Label Text="{Binding Name}" FontFamily="OpenSansSemibold"
+                                                   LineBreakMode="TailTruncation" />
+                                            <Label Text="{Binding Phone}" FontSize="{StaticResource FontSmall}"
+                                                   TextColor="{StaticResource TextSecondary}"
+                                                   IsVisible="{Binding HasPhone}" />
+                                        </VerticalStackLayout>
+                                        <Label Grid.Column="1" Text="{Binding BalanceDisplay}"
+                                               FontFamily="OpenSansSemibold" VerticalOptions="Center"
+                                               TextColor="{StaticResource TextSecondary}">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label" Binding="{Binding HasBalance}" Value="True">
+                                                    <Setter Property="TextColor" Value="{StaticResource Warning}" />
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </Border>
+            </Grid>
+        </Grid>
 
         <VerticalStackLayout Grid.Row="0" Grid.RowSpan="2" IsVisible="{Binding IsCompleted}"
                              VerticalOptions="Center" HorizontalOptions="Center"
@@ -191,6 +285,14 @@
                        FontFamily="OpenSansSemibold" TextColor="{StaticResource TextSecondary}"
                        HorizontalOptions="Center" />
                 <Label Text="{Binding DoneChangeDisplay}" Style="{StaticResource ChangeLabel}" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout IsVisible="{Binding DoneIsCreditTab}" Spacing="4">
+                <Label Text="NEW UNPAID BALANCE" FontSize="{StaticResource FontSmall}"
+                       FontFamily="OpenSansSemibold" TextColor="{StaticResource TextSecondary}"
+                       HorizontalOptions="Center" />
+                <Label Text="{Binding DoneNewBalanceDisplay}" FontSize="56" FontFamily="OpenSansSemibold"
+                       TextColor="{StaticResource Warning}" HorizontalOptions="Center" />
             </VerticalStackLayout>
 
             <Button Text="NEXT CUSTOMER" FontSize="28" FontFamily="OpenSansSemibold"
