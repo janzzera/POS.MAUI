@@ -81,7 +81,7 @@ public sealed class SaleRepository(DbWriteQueue writes)
                     Id = Ids.New(),
                     BusinessDayId = dayId,
                     DailyNumber = dailyNumber,
-                    CustomerId = null,
+                    CustomerId = resolvedCustomerId,
                     CalculatedTotalCents = draft.CalculatedTotalCents,
                     DiscountCents = draft.DiscountCents,
                     DiscountType = draft.DiscountType,
