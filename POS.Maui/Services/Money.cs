@@ -34,5 +34,9 @@ namespace POS.Maui.Services
         /// For display: 12050 → "₱120.50"
         public static string Format(int minor) =>
             "₱" + (minor / (decimal)MinorPerPeso).ToString("#,##0.00", CultureInfo.InvariantCulture);
+
+        /// For aggregate SUMs (long centavos) so daily totals never overflow int.
+        public static string Format(long minor) =>
+            "₱" + (minor / (decimal)MinorPerPeso).ToString("#,##0.00", CultureInfo.InvariantCulture);
     }
 }

@@ -38,6 +38,7 @@ namespace POS.Maui
             builder.Services.AddSingleton<PaymentViewModel>();
             builder.Services.AddSingleton<CheckoutViewModel>();
             builder.Services.AddSingleton<CustomerRepository>();
+            builder.Services.AddSingleton<ReportRepository>();
 
             // Pages + VMs (transient → fresh form state every time you open it)
             builder.Services.AddTransient<ProduceListViewModel>();
@@ -46,6 +47,8 @@ namespace POS.Maui
             builder.Services.AddTransient<ProduceEditPage>();
             builder.Services.AddTransient<CreditLedgerViewModel>();
             builder.Services.AddTransient<CreditLedgerPage>();
+            builder.Services.AddTransient<EndOfDayViewModel>();
+            builder.Services.AddTransient<EndOfDayPage>();
 
             var app = builder.Build();
 

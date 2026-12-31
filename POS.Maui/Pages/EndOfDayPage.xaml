@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:POS.Maui.ViewModels"
+             xmlns:repos="clr-namespace:POS.Maui.Data.Repositories"
+             x:Class="POS.Maui.Pages.EndOfDayPage"
+             x:DataType="vm:EndOfDayViewModel"
+             Title="End of Day">
+
+    <Grid RowDefinitions="Auto,*" Padding="16" RowSpacing="14"
+          BackgroundColor="{StaticResource PageBackground}">
+
+        <!-- ═══════════════ Date bar ═══════════════ -->
+        <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto" ColumnSpacing="10">
+            <Button Text="← Prev" Style="{StaticResource SecondaryButton}"
+                    Command="{Binding PreviousDayCommand}" />
+
+            <Border Grid.Column="1" BackgroundColor="{StaticResource Surface}"
+                    Stroke="{StaticResource Outline}" StrokeThickness="2"
+                    StrokeShape="RoundRectangle 12" Padding="14,0">
+                <DatePicker Date="{Binding SelectedDate}"
+                            MaximumDate="{Binding MaximumDate}"
+                            Format="ddd, MMM d, yyyy"
+                            FontFamily="OpenSansSemibold"
+                            FontSize="22"
+                            VerticalOptions="Center" />
+            </Border>
+
+            <Button Grid.Column="2" Text="Next →" Style="{StaticResource SecondaryButton}"
+                    Command="{Binding NextDayCommand}" />
+
+            <Button Grid.Column="3" Text="Today" Style="{StaticResource SecondaryButton}"
+                    Command="{Binding TodayCommand}" />
+
+            <Button Grid.Column="5" Text="Refresh"
+                    Command="{Binding LoadCommand}" />
+        </Grid>
+
+        <!-- ═══════════════ Body: 2x3 KPI cards (left) | Top by weight (right) ═══════════════ -->
+        <Grid Grid.Row="1" ColumnDefinitions="3*,2*" ColumnSpacing="16">
+
+            <!-- Left: 6 KPI cards -->
+            <Grid RowDefinitions="*,*,*" ColumnDefinitions="*,*"
+                  RowSpacing="12" ColumnSpacing="12">
+
+                <!-- 1. Gross Sales -->
+                <Border BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Outline}"
+                        StrokeThickness="2" StrokeShape="RoundRectangle 14" Padding="16,12">
+                    <VerticalStackLayout VerticalOptions="Center" Spacing="4">
+                        <Label Text="GROSS SALES" FontSize="{StaticResource FontSmall}"
+                               FontFamily="OpenSansSemibold" TextColor="{StaticResource TextSecondary}" />
+                        <Label Text="{Binding GrossSalesDisplay}" FontSize="36" FontFamily="OpenSansSemibold"
+                               TextColor="{StaticResource TextPrimary}" LineBreakMode="TailTruncation" />
+                        <Label Text="Before discounts &amp; round-offs" FontSize="{StaticResource FontSmall}"
+                               TextColor="{StaticResource TextSecondary}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- 2. Net Sales -->
+                <Border Grid.Column="1" BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Outline}"
+                        StrokeThickness="2" StrokeShape="RoundRectangle 14" Padding="16,12">
+                    <VerticalStackLayout VerticalOptions="Center" Spacing="4">
+                        <Label Text="NET SALES" FontSize="{StaticResource FontSmall}"
+                               FontFamily="OpenSansSemibold" TextColor="{StaticResource TextSecondary}" />
+                        <Label Text="{Binding NetSalesDisplay}" FontSize="36" FontFamily="OpenSansSemibold"
+                               TextColor="{StaticResource Primary}" LineBreakMode="TailTruncation" />
+                        <Label Text="{Binding SaleCountSubtitle}" FontSize="{StaticResource FontSmall}"
+                               TextColor="{StaticResource TextSecondary}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- 3. Net Cash Collected -->
+                <Border Grid.Row="1" BackgroundColor="{StaticResource Secondary}" Stroke="{StaticResource Primary}"
+                        StrokeThickness="2" StrokeShape="RoundRectangle 14" Padding="16,12">
+                    <VerticalStackLayout VerticalOptions="Center" Spacing="4">
+                        <Label Text="NET CASH COLLECTED" FontSize="{StaticResource FontSmall}"
+                               FontFamily="OpenSansSemibold" TextColor="{StaticResource SecondaryDarkText}" />
+                        <Label Text="{Binding NetCashDisplay}" FontSize="36" FontFamily="OpenSansSemibold"
+                               TextColor="{StaticResource Primary}" LineBreakMode="TailTruncation" />
+                        <Label Text="{Binding CashBreakdown}" FontSize="{StaticResource FontSmall}"
+                               TextColor="{StaticResource SecondaryDarkText}" LineBreakMode="TailTruncation" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- 4. E-Wallet Sales -->
+                <Border Grid.Row="1" Grid.Column="1" BackgroundColor="{StaticResource Surface}"
+                        Stroke="{StaticResource Outline}" StrokeThickness="2"
+                        StrokeShape="RoundRectangle 14" Padding="16,12">
+                    <VerticalStackLayout VerticalOptions="Center" Spacing="4">
+                        <Label Text="E-WALLET COLLECTED" FontSize="{StaticResource FontSmall}"
+                               FontFamily="OpenSansSemibold" TextColor="{StaticResource TextSecondary}" />
+                        <Label Text="{Binding EWalletDisplay}" FontSize="36" FontFamily="OpenSansSemibold"
+                               TextColor="{StaticResource TextPrimary}" LineBreakMode="TailTruncation" />
+                        <Label Text="{Binding EWalletBreakdown}" FontSize="{StaticResource FontSmall}"
+                               TextColor="{StaticResource TextSecondary}" LineBreakMode="TailTruncation" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- 5. New Credit Issued -->
+                <Border Grid.Row="2" BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Outline}"
+                        StrokeThickness="2" StrokeShape="RoundRectangle 14" Padding="16,12">
+                    <VerticalStackLayout VerticalOptions="Center" Spacing="4">
+                        <Label Text="NEW CREDIT ISSUED (UTANG)" FontSize="{StaticResource FontSmall}"
+                               FontFamily="OpenSansSemibold" TextColor="{StaticResource TextSecondary}" />
+                        <Label Text="{Binding NewCreditDisplay}" FontSize="36" FontFamily="OpenSansSemibold"
+                               TextColor="{StaticResource Warning}" LineBreakMode="TailTruncation" />
+                        <Label Text="{Binding TotalUnpaidSubtitle}" FontSize="{StaticResource FontSmall}"
+                               TextColor="{StaticResource TextSecondary}" LineBreakMode="TailTruncation" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- 6. Total Round-Off & Discounts -->
+                <Border Grid.Row="2" Grid.Column="1" BackgroundColor="{StaticResource Surface}"
+                        Stroke="{StaticResource Outline}" StrokeThickness="2"
+                        StrokeShape="RoundRectangle 14" Padding="16,12">
+                    <VerticalStackLayout VerticalOptions="Center" Spacing="4">
+                        <Label Text="ROUND-OFF &amp; DISCOUNTS" FontSize="{StaticResource FontSmall}"
+                               FontFamily="OpenSansSemibold" TextColor="{StaticResource TextSecondary}" />
+                        <Label Text="{Binding TotalDiscountDisplay}" FontSize="36" FontFamily="OpenSansSemibold"
+                               TextColor="{StaticResource Danger}" LineBreakMode="TailTruncation" />
+                        <Label Text="{Binding DiscountBreakdown}" FontSize="{StaticResource FontSmall}"
+                               TextColor="{StaticResource TextSecondary}" LineBreakMode="TailTruncation" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <!-- Right: Ranked Top Vegetables Sold by Weight (kg) -->
+            <Border Grid.Column="1" BackgroundColor="{StaticResource Surface}"
+                    Stroke="{StaticResource Outline}" StrokeThickness="2"
+                    StrokeShape="RoundRectangle 14" Padding="16">
+                <Grid RowDefinitions="Auto,*" RowSpacing="10">
+                    <Label Text="Top Vegetables by Weight (kg)" FontSize="22" FontFamily="OpenSansSemibold" />
+
+                    <CollectionView Grid.Row="1" ItemsSource="{Binding TopByWeight}" SelectionMode="None">
+                        <CollectionView.EmptyView>
+                            <Label Text="No weighted sales on this date."
+                                   HorizontalOptions="Center" VerticalOptions="Center"
+                                   TextColor="{StaticResource TextSecondary}" Margin="0,48" />
+                        </CollectionView.EmptyView>
+
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="repos:TopProduceByWeightRow">
+                                <Grid RowDefinitions="*,1" ColumnDefinitions="44,8,*,Auto"
+                                      ColumnSpacing="10" Padding="0,10,0,0">
+                                    <Label Text="{Binding RankDisplay}" FontSize="22" FontFamily="OpenSansSemibold"
+                                           TextColor="{StaticResource TextSecondary}"
+                                           VerticalOptions="Center" Padding="0,0,0,10" />
+
+                                    <BoxView Grid.Column="1" Color="{Binding BadgeColor}"
+                                             CornerRadius="4" Margin="0,0,0,10" />
+
+                                    <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" Padding="0,0,0,10">
+                                        <Label Text="{Binding Name}" FontFamily="OpenSansSemibold"
+                                               LineBreakMode="TailTruncation" />
+                                        <Label Text="{Binding DetailDisplay}" FontSize="{StaticResource FontSmall}"
+                                               TextColor="{StaticResource TextSecondary}" />
+                                    </VerticalStackLayout>
+
+                                    <Label Grid.Column="3" Text="{Binding WeightDisplay}"
+                                           FontSize="24" FontFamily="OpenSansSemibold"
+                                           TextColor="{StaticResource Primary}"
+                                           VerticalOptions="Center" Padding="0,0,0,10" />
+
+                                    <BoxView Grid.Row="1" Grid.ColumnSpan="4" Color="{StaticResource Gray200}" />
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</ContentPage>
+

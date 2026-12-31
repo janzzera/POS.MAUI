@@ -3,22 +3,19 @@
     x:Class="POS.Maui.AppShell"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:local="clr-namespace:POS.Maui"
     xmlns:pages="clr-namespace:POS.Maui.Pages"
     Title="POS.Maui">
 
     <ShellContent Title="Register" Route="register"
-              ContentTemplate="{DataTemplate pages:RegisterPage}" />
-    
+                  ContentTemplate="{DataTemplate pages:RegisterPage}" />
+
     <ShellContent Title="Catalog" Route="catalog"
-        ContentTemplate="{DataTemplate pages:ProduceListPage}" />
+                  ContentTemplate="{DataTemplate pages:ProduceListPage}" />
 
     <ShellContent Title="Credit Tabs" Route="credit-ledger"
-              ContentTemplate="{DataTemplate pages:CreditLedgerPage}" />
+                  ContentTemplate="{DataTemplate pages:CreditLedgerPage}" />
 
-    <ShellContent
-        Title="Home"
-        ContentTemplate="{DataTemplate local:MainPage}"
-        Route="MainPage" />
+    <ShellContent Title="End of Day" Route="end-of-day"
+                  ContentTemplate="{DataTemplate pages:EndOfDayPage}" />
 
 </Shell>
