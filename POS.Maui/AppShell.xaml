@@ -13,6 +13,9 @@
     <ShellContent Title="Catalog" Route="catalog"
         ContentTemplate="{DataTemplate pages:ProduceListPage}" />
 
+    <ShellContent Title="Credit Tabs" Route="credit-ledger"
+              ContentTemplate="{DataTemplate pages:CreditLedgerPage}" />
+
     <ShellContent
         Title="Home"
         ContentTemplate="{DataTemplate local:MainPage}"

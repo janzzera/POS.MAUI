@@ -1,5 +1,6 @@
 ﻿using POS.Maui.Data.Entities;
 using System.Globalization;
+using POS.Maui.Data;    
 
 namespace POS.Maui.Services
 {
@@ -32,6 +33,15 @@ namespace POS.Maui.Services
                 UnitType.Piece => $"{units.ToString("0.##", Inv)} pc",
                 _ => $"{units.ToString("0.##", Inv)} bundle{(quantityMilli == 1000 ? "" : "s")}",
             };
+        }
+
+        public static string ShortDateTime(long? unixMs)
+        {
+            if (unixMs is null) return "—";
+            var dt = Clock.ToLocal(unixMs.Value);
+            return dt.Date == DateTime.Today
+                ? $"Today · {dt:h:mm tt}"
+                : dt.ToString("MMM d · h:mm tt", Inv);
         }
     }
 }

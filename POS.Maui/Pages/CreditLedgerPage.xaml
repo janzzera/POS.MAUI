@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:POS.Maui.ViewModels"
+             xmlns:views="clr-namespace:POS.Maui.Views"
+             xmlns:repos="clr-namespace:POS.Maui.Data.Repositories"
+             xmlns:entities="clr-namespace:POS.Maui.Data.Entities"
+             x:Class="POS.Maui.Pages.CreditLedgerPage"
+             x:DataType="vm:CreditLedgerViewModel"
+             Title="Credit Tabs">
+
+    <Grid ColumnDefinitions="2*,2,3*">
+
+        <Grid RowDefinitions="Auto,Auto,*" Padding="16" RowSpacing="12"
+              BackgroundColor="{StaticResource PageBackground}">
+
+            <Label Text="{Binding SummaryText}" FontSize="22" FontFamily="OpenSansSemibold"
+                   TextColor="{StaticResource Warning}" />
+
+            <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <Entry x:Name="SearchEntry" Placeholder="Search buyer…"
+                       Text="{Binding SearchText}" ClearButtonVisibility="WhileEditing" />
+                <Button Grid.Column="1" Text="{Binding SettledToggleText}"
+                        Style="{StaticResource SecondaryButton}"
+                        Command="{Binding ToggleSettledCommand}" />
+            </Grid>
+
+            <CollectionView Grid.Row="2" ItemsSource="{Binding Customers}"
+                            SelectionMode="Single" SelectedItem="{Binding SelectedCustomer}">
+                <CollectionView.EmptyView>
+                    <Label Text="No unpaid credit tabs." HorizontalOptions="Center"
+                           TextColor="{StaticResource TextSecondary}" Margin="0,48" />
+                </CollectionView.EmptyView>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="repos:CustomerBalanceRow">
+                        <Border BackgroundColor="{StaticResource Surface}"
+                                Stroke="{StaticResource Outline}" StrokeThickness="1"
+                                StrokeShape="RoundRectangle 12" Padding="14,10" Margin="0,0,0,10"
+                                MinimumHeightRequest="{StaticResource TouchLarge}">
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroup x:Name="CommonStates">
+                                    <VisualState x:Name="Normal" />
+                                    <VisualState x:Name="Selected">
+                                        <VisualState.Setters>
+                                            <Setter Property="BackgroundColor" Value="{StaticResource Secondary}" />
+                                            <Setter Property="Stroke" Value="{StaticResource PrimaryBrush}" />
+                                            <Setter Property="StrokeThickness" Value="3" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                <VerticalStackLayout VerticalOptions="Center" Spacing="2">
+                                    <Label Text="{Binding Name}" FontFamily="OpenSansSemibold" FontSize="22"
+                                           LineBreakMode="TailTruncation" />
+                                    <Label Text="{Binding LastActivityDisplay}" FontSize="{StaticResource FontSmall}"
+                                           TextColor="{StaticResource TextSecondary}" />
+                                </VerticalStackLayout>
+
+                                <Label Grid.Column="1" Text="{Binding BalanceDisplay}"
+                                       FontSize="24" FontFamily="OpenSansSemibold" VerticalOptions="Center"
+                                       TextColor="{StaticResource TextSecondary}">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding HasBalance}" Value="True">
+                                            <Setter Property="TextColor" Value="{StaticResource Warning}" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </Grid>
+
+        <BoxView Grid.Column="1" Color="{StaticResource Outline}" />
+
+        <Grid Grid.Column="2" Padding="20" BackgroundColor="{StaticResource Surface}">
+
+            <Label Text="Select a buyer on the left to view their tab."
+                   HorizontalOptions="Center" VerticalOptions="Center"
+                   TextColor="{StaticResource TextSecondary}"
+                   IsVisible="{Binding HasNoSelection}" />
+
+            <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="12" IsVisible="{Binding HasSelection}">
+
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <VerticalStackLayout VerticalOptions="Center">
+                        <Label Text="{Binding SelectedCustomer.Name}" FontSize="{StaticResource FontPrice}"
+                               FontFamily="OpenSansSemibold" />
+                        <Label Text="{Binding SelectedCustomer.Phone}" TextColor="{StaticResource TextSecondary}"
+                               IsVisible="{Binding SelectedCustomer.HasPhone}" />
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Grid.Column="1" HorizontalOptions="End">
+                        <Label Text="BALANCE OWED" FontSize="{StaticResource FontSmall}"
+                               FontFamily="OpenSansSemibold" TextColor="{StaticResource TextSecondary}"
+                               HorizontalOptions="End" />
+                        <Label Text="{Binding SelectedCustomer.BalanceDisplay}"
+                               FontSize="40" FontFamily="OpenSansSemibold"
+                               TextColor="{StaticResource Warning}" HorizontalOptions="End" />
+                    </VerticalStackLayout>
+                </Grid>
+
+                <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="12">
+                    <Button Text="Partial Payment" Style="{StaticResource SecondaryButton}"
+                            MinimumHeightRequest="{StaticResource TouchLarge}"
+                            Command="{Binding OpenPartialPaymentCommand}" />
+                    <Button Grid.Column="1" Text="{Binding SettleButtonText}"
+                            FontSize="22" FontFamily="OpenSansSemibold"
+                            MinimumHeightRequest="{StaticResource TouchLarge}"
+                            Command="{Binding OpenFullSettlementCommand}" />
+                </Grid>
+
+                <BoxView Grid.Row="2" HeightRequest="2" Color="{StaticResource Outline}" />
+
+                <CollectionView Grid.Row="3" ItemsSource="{Binding History}" SelectionMode="None">
+                    <CollectionView.EmptyView>
+                        <Label Text="No ledger entries yet." HorizontalOptions="Center"
+                               TextColor="{StaticResource TextSecondary}" Margin="0,32" />
+                    </CollectionView.EmptyView>
+
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="repos:LedgerHistoryRow">
+                            <Grid RowDefinitions="*,1" ColumnDefinitions="*,Auto"
+                                  ColumnSpacing="12" Padding="0,10,0,0">
+                                <VerticalStackLayout Padding="0,0,0,10" Spacing="2">
+                                    <Label Text="{Binding Title}" FontFamily="OpenSansSemibold" />
+                                    <Label Text="{Binding Subtitle}" FontSize="{StaticResource FontSmall}"
+                                           TextColor="{StaticResource TextSecondary}"
+                                           LineBreakMode="WordWrap" />
+                                </VerticalStackLayout>
+
+                                <Label Grid.Column="1" Text="{Binding AmountDisplay}"
+                                       FontSize="24" FontFamily="OpenSansSemibold"
+                                       VerticalOptions="Center" Padding="0,0,0,10"
+                                       TextColor="{StaticResource Warning}">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding IsPayment}" Value="True">
+                                            <Setter Property="TextColor" Value="{StaticResource Primary}" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+
+                                <BoxView Grid.Row="1" Grid.ColumnSpan="2" Color="{StaticResource Gray200}" />
+                            </Grid>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </Grid>
+        </Grid>
+
+        <Grid Grid.ColumnSpan="3" IsVisible="{Binding IsPaymentOpen}">
+            <BoxView Color="#99000000" />
+
+            <Border Margin="48,24" VerticalOptions="Center" Padding="20"
+                    BackgroundColor="{StaticResource Surface}"
+                    Stroke="{StaticResource Outline}" StrokeThickness="2" StrokeShape="RoundRectangle 20">
+
+                <Grid RowDefinitions="Auto,*" ColumnDefinitions="*,Auto" RowSpacing="16" ColumnSpacing="24">
+
+                    <Grid Grid.ColumnSpan="2" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="10">
+                        <VerticalStackLayout VerticalOptions="Center">
+                            <Label Text="{Binding SelectedCustomer.Name}" FontSize="{StaticResource FontPrice}"
+                                   FontFamily="OpenSansSemibold" />
+                            <Label Text="{Binding PayBalanceHint}" TextColor="{StaticResource TextSecondary}" />
+                        </VerticalStackLayout>
+
+                        <Button Grid.Column="1" Text="Cash" WidthRequest="130"
+                                Style="{StaticResource SegmentButton}" MinimumHeightRequest="{StaticResource TouchMin}"
+                                Command="{Binding SelectPaymentMethodCommand}"
+                                CommandParameter="{x:Static entities:PaymentMethod.Cash}">
+                            <Button.Triggers>
+                                <DataTrigger TargetType="Button" Binding="{Binding IsCashSelected}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                                    <Setter Property="TextColor" Value="{StaticResource White}" />
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
+                        <Button Grid.Column="2" Text="E-Wallet" WidthRequest="150"
+                                Style="{StaticResource SegmentButton}" MinimumHeightRequest="{StaticResource TouchMin}"
+                                Command="{Binding SelectPaymentMethodCommand}"
+                                CommandParameter="{x:Static entities:PaymentMethod.EWallet}">
+                            <Button.Triggers>
+                                <DataTrigger TargetType="Button" Binding="{Binding IsEWalletSelected}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                                    <Setter Property="TextColor" Value="{StaticResource White}" />
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
+
+                        <Button Grid.Column="3" Text="×" FontSize="28" Padding="0" WidthRequest="56"
+                                Style="{StaticResource SecondaryButton}" Command="{Binding ClosePaymentCommand}" />
+                    </Grid>
+
+                    <Grid Grid.Row="1" RowDefinitions="Auto,Auto,*,Auto,Auto" RowSpacing="10">
+
+                        <Border Padding="14,8" BackgroundColor="{StaticResource PageBackground}"
+                                Stroke="{StaticResource Outline}" StrokeThickness="2" StrokeShape="RoundRectangle 12">
+                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                                <VerticalStackLayout>
+                                    <Label Text="PAYMENT AMOUNT" FontSize="{StaticResource FontSmall}"
+                                           TextColor="{StaticResource TextSecondary}" />
+                                    <Label Text="{Binding PayInputDisplay}" FontSize="48" FontFamily="OpenSansSemibold" />
+                                </VerticalStackLayout>
+                                <Button Grid.Column="1" Text="Clear" Style="{StaticResource SecondaryButton}"
+                                        VerticalOptions="Center" Command="{Binding ClearPaymentInputCommand}" />
+                                <Label Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource WarningLabel}"
+                                       Text="{Binding PaymentLimitMessage}" />
+                            </Grid>
+                        </Border>
+
+                        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <Label Text="{Binding PayRemainingDisplay}" VerticalOptions="Center"
+                                   TextColor="{StaticResource TextSecondary}" />
+                            <Button Grid.Column="1" Text="Full balance" Style="{StaticResource SecondaryButton}"
+                                    Command="{Binding FillFullBalanceCommand}" />
+                        </Grid>
+
+                        <Label Grid.Row="3" Style="{StaticResource ErrorLabel}" Text="{Binding PaymentError}" />
+
+                        <Grid Grid.Row="4" ColumnDefinitions="*,2*" ColumnSpacing="12">
+                            <Button Text="Cancel" Style="{StaticResource SecondaryButton}"
+                                    MinimumHeightRequest="{StaticResource TouchLarge}"
+                                    Command="{Binding ClosePaymentCommand}" />
+                            <Button Grid.Column="1" Text="{Binding ConfirmPaymentText}"
+                                    FontSize="22" FontFamily="OpenSansSemibold"
+                                    MinimumHeightRequest="{StaticResource TouchLarge}"
+                                    Command="{Binding ConfirmPaymentCommand}" />
+                        </Grid>
+                    </Grid>
+
+                    <!-- Right: keypad -->
+                    <views:NumericKeypad Grid.Row="1" Grid.Column="1" HeightRequest="296" VerticalOptions="Center"
+                                         KeyCommand="{Binding KeyCommand}"
+                                         BackspaceCommand="{Binding BackspaceCommand}" />
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</ContentPage>

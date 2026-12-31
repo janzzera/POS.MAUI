@@ -44,6 +44,8 @@ namespace POS.Maui
             builder.Services.AddTransient<ProduceListPage>();
             builder.Services.AddTransient<ProduceEditViewModel>();
             builder.Services.AddTransient<ProduceEditPage>();
+            builder.Services.AddTransient<CreditLedgerViewModel>();
+            builder.Services.AddTransient<CreditLedgerPage>();
 
             var app = builder.Build();
 

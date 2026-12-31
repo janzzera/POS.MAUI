@@ -2,6 +2,7 @@
 using POS.Maui.Services.Cart;
 using POS.Maui.Services.Checkout;
 using SQLite;
+using POS.Maui.Data;
 
 namespace POS.Maui.Data.Repositories;
 
@@ -64,7 +65,7 @@ public sealed class SaleRepository(DbWriteQueue writes)
             conn.RunInTransaction(() =>
             {
                 var now = Clock.NowMs();
-                var dayId = EnsureTodayBusinessDay(conn, now);
+                var dayId = BusinessDayHelper.EnsureToday(conn, now);
                 var dailyNumber = conn.ExecuteScalar<int>(
                     "SELECT COALESCE(MAX(DailyNumber), 0) + 1 FROM Sale WHERE BusinessDayId = ?", dayId);
 
@@ -139,23 +140,6 @@ public sealed class SaleRepository(DbWriteQueue writes)
             });
             return result!;
         });
-    }
-
-    private static string EnsureTodayBusinessDay(SQLiteConnection conn, long nowMs)
-    {
-        var today = DateOnly.FromDateTime(DateTime.Now).ToString("yyyy-MM-dd");
-        var existing = conn.ExecuteScalar<string?>(
-            "SELECT Id FROM BusinessDay WHERE LocalDate = ? LIMIT 1", today);
-        if (existing is not null) return existing;
-
-        var day = new BusinessDayEntity
-        {
-            Id = Ids.New(),
-            LocalDate = today,
-            OpenedAt = nowMs,
-        };
-        conn.Insert(day);
-        return day.Id;
     }
 
     public static bool IsDuplicatePhone(SQLiteException ex) =>
